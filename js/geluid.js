@@ -39,6 +39,8 @@ window.GELUID = (() => {
     miauw: (c, o, t) => { tone(c, o, t, .6, [620, 1050, 980, 560], .3, "sawtooth"); tone(c, o, t, .6, [1240, 2100, 1960, 1120], .08, "triangle"); },
     // Moestuin
     zwiep: (c, o, t) => noise(c, o, t, .12, 1500, .35, 2),
+    // Kort kerstbelletje na een rake klap
+    bel: (c, o, t) => { tone(c, o, t + .05, .35, [2637, 2637], .16, "sine"); tone(c, o, t + .13, .45, [3322, 3322], .13, "sine"); },
     mep: (c, o, t) => { noise(c, o, t, .07, 1800, 1.3); tone(c, o, t, .13, [620, 130], .6, "square"); noise(c, o, t + .06, .2, 750, .9, 2); },
     piep: (c, o, t) => tone(c, o, t, .09, [350, 850], .13),
     auw: (c, o, t) => { noise(c, o, t, .05, 1500, .7); tone(c, o, t + .05, .4, [520, 980, 800, 480], .32, "sawtooth"); tone(c, o, t + .5, .45, [560, 900, 700, 420], .26, "sawtooth"); },

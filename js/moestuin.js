@@ -5,15 +5,17 @@
     <circle cx="33" cy="42" r="5" fill="#120c0b"/><circle cx="67" cy="42" r="5" fill="#120c0b"/><ellipse cx="50" cy="55" rx="11" ry="8" fill="#f08fa0"/>
     <path d="M44 66H56V77H44Z" fill="#fff"/><path d="M50 66V77" stroke="#5b4a48" stroke-width="2"/>
     <path d="M4 88Q10 72 24 80L28 96H4ZM96 88Q90 72 76 80L72 96H96Z" fill="#f08fa0"/></svg>`;
-  const HAMER = `<svg viewBox="0 0 120 120"><path d="M52 50H66V116Q59 122 52 116Z" fill="#c98b4a"/><rect x="14" y="12" width="90" height="46" rx="9" fill="#8a5a2b"/>
+  const HAMER = `<svg viewBox="0 0 120 120"><path d="M52 50H66V116Q59 122 52 116Z" fill="#fff"/><path d="M52 66L66 56V66L52 76ZM52 86L66 76V86L52 96ZM52 106L66 96V106L52 116Z" fill="#d3202f"/><rect x="14" y="12" width="90" height="46" rx="9" fill="#2f7d4a"/>
     <path d="M14 21Q14 12 23 12H30V58H23Q14 58 14 49ZM88 12H95Q104 12 104 21V49Q104 58 95 58H88Z" fill="#c2452d"/></svg>`;
+  // Kerstmuts op een beest: links en boven in procenten van het plaatje
+  const metMuts = (beest, l, b, w, soort) => `<span class="kind ${soort}">${beest}<svg class="muts" style="left:${l}%;top:${b}%;width:${w}%" viewBox="-24 -32 58 40"><path d="M-17 0Q-10 -27 8 -28Q24 -27 26 -10Q17 -17 13 -13L17 0Z" fill="#d3202f"/><rect x="-21" y="-5" width="42" height="10" rx="5" fill="#fff"/><circle cx="26" cy="-8" r="6" fill="#fff"/></svg></span>`;
   // Plaatje en de kleuren van de brokstukken
-  const PESTS = [["🐌", ["#a5673f", "#7b4526", "#e8c79a"]], ["🐛", ["#8bc34a", "#5d9732", "#d4ec8e"]], [MOL, ["#5b4a48", "#7d6866", "#f08fa0"]]];
-  const KIND = `<span class="kind">👶<svg viewBox="-24 -32 58 40"><path d="M-17 0Q-10 -27 8 -28Q24 -27 26 -10Q17 -17 13 -13L17 0Z" fill="#d3202f"/><rect x="-21" y="-5" width="42" height="10" rx="5" fill="#fff"/><circle cx="26" cy="-8" r="6" fill="#fff"/></svg></span>`;
+  const PESTS = [[metMuts("🐌", 32, -22, 62, ""), ["#a5673f", "#7b4526", "#e8c79a"]], [metMuts("🐛", 18, -30, 62, ""), ["#8bc34a", "#5d9732", "#d4ec8e"]], [metMuts(MOL, 14, -23, 84, "mol"), ["#5b4a48", "#7d6866", "#f08fa0"]]];
+  const KIND = metMuts("👶", 12, -30, 88, "");
   const FOTO = `<img src="img/niet-meppen.webp?v=2" alt="" draggable="false">`;
   const RUSTIG = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const TIME = 45, BABY = mix(.32, .15);
-  stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
+  stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds"><div class="lampjes">${"<i></i>".repeat(12)}</div>${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
   const beds = [...stage.querySelectorAll(".bed")].map((el) => ({ el, pop: el.querySelector(".pop"), say: el.querySelector(".say"), kind: null, t: 0, rest: 0 }));
   let time = TIME, veg = Math.round(mix(4, 8)), next = 1.9, done = false, pauze = false;
 
@@ -53,7 +55,7 @@
       const a = Math.PI * (1.05 + .9 * Math.random()), d = 40 + Math.random() * 60, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
       const s = fx("shard", "", x, y, [{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(200deg)`, opacity: 1, offset: .5 },
         { transform: `translate(${dx * 1.5}px,${dy + 80}px) rotate(500deg)`, opacity: 0 }], 650);
-      s.style.background = b.colors[i % 3];
+      s.style.background = i % 4 === 3 ? "#fff" : b.colors[i % 3]; // ook wat sneeuw
       s.style.width = s.style.height = 7 + Math.random() * 10 + "px";
     }
   }
@@ -91,7 +93,7 @@
         return;
       }
       lose(b, "Niet J.P.!", { tekst: "J.P. mag je niet slaan! Die gewichtjes zijn er niet voor niks." });
-    } else { smash(b); o.sfx("mep"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
+    } else { smash(b); o.sfx("mep"); o.sfx("bel"); say(b, ["BAM!", "KRAK!", "SPLET!", "HO HO HO!", "KLING!"][Math.floor(Math.random() * 5)]); }
   }));
 
   function step(dt) {
@@ -99,13 +101,13 @@
     const sec = Math.ceil(time);
     time -= dt;
     if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
-    if (time <= 0) { done = true; time = 0; beds.forEach((b) => b.kind && hide(b)); banner("OOGST!<small>Je sla is gered</small>", 2500); o.win(); return; }
+    if (time <= 0) { done = true; time = 0; beds.forEach((b) => b.kind && hide(b)); banner("AAN TAFEL!<small>Het kerstdiner is gered</small>", 2500); o.win(); return; }
     const f = 1 - time / TIME; // 0 aan het begin, 1 aan het eind
     for (const b of beds) {
       if (b.rest > 0) b.rest -= dt;
       if (b.kind && (b.t -= dt) <= 0) {
         const k = b.kind; hide(b);
-        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", { tekst: "De slakken hebben alles op." }); if (done) return; }
+        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", { tekst: "De slakken hebben je kerstsalade op." }); if (done) return; }
       }
     }
     if ((next -= dt) <= 0) {
@@ -123,7 +125,7 @@
       o.sfx("piep");
     }
   }
-  banner("Red je sla!<small>Nog 45 seconden tot de oogst</small>", 1900);
+  banner("Red je sla!<small>Nog 45 seconden tot het kerstdiner</small>", 1900);
   function pest(naam, plek) {
     let b = beds[plek];
     if (done || pauze) return false;
@@ -143,7 +145,7 @@
     raf = requestAnimationFrame(loop);
     step(Math.max(0, Math.min(.05, (t - last) / 1000))); last = t;
     o.hud(`🥬 nog ${veg}`, "");
-    const sec = Math.ceil(time), txt = sec > 10 ? `Nog ${sec} sec tot de oogst` : sec > 0 ? `Bijna oogsten! Nog ${sec}` : "Oogst!";
+    const sec = Math.ceil(time), txt = sec > 10 ? `Nog ${sec} sec tot het kerstdiner` : sec > 0 ? `Bijna aan tafel! Nog ${sec}` : "Aan tafel!";
     if (goalText.textContent !== txt) goalText.textContent = txt;
     goalBar.style.width = (1 - time / TIME) * 100 + "%";
   });

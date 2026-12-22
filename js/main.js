@@ -6,11 +6,11 @@
       uitleg: [["🍼", "Rijd over een flesje om het te pakken. Bovenin zie je hoeveel er nog liggen."], ["💩", "Blijf uit de buurt van de poepjes. Je hebt 3 levens."],
         ["🧻", "Pak een rol en je kunt de poepjes even zelf opruimen."], ["👆", "Veeg over het scherm om te sturen (of gebruik de pijltjes)."]],
       win: "Alle flesjes binnen, en je handen zijn nog schoon.", verlies: "Dat werd een volle luier." },
-    { id: "moestuin", naam: "Moestuin-meppen", sub: "Red je groenten", icoon: "🥬", doel: "Bescherm je sla 45 seconden lang, tot de oogst. Al je sla kwijt? Dan heb je verloren.",
+    { id: "moestuin", naam: "Moestuin-meppen", sub: "Red het kerstdiner", icoon: "🥬", doel: "Bescherm je sla 45 seconden lang, tot het kerstdiner. Al je sla kwijt? Dan heb je verloren.",
       uitleg: [["🐌", "Mep slakken, rupsen en mollen plat voordat ze je sla opeten."], ["👶", "Sla niet op de baby! Dat doet auw en kost je ook een krop."],
         ["<img src='img/niet-meppen.webp?v=2' alt=''>", "J.P. mag je ook niet slaan. Echt niet doen!"],
         ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
-      win: "De oogst is gered en de baby zit onder de modder.", verlies: "De slakken hebben alles op." },
+      win: "De kerstsalade is gered en de baby zit onder de modder.", verlies: "De slakken hebben je kerstsalade op." },
     { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, voordat de tijd om is.",
       uitleg: [["🥕", "Vang wat bovenin oranje is. Iets anders vangen kost een hartje."], ["👶", "De baby gooit luiers, sokken en knuffels naar je pan. Raak kost ook een hartje."],
         ["😴", "Vang de speen, dan slaapt de baby 6 seconden."],
@@ -31,9 +31,18 @@
     if (menu && !S.mute && ac?.state === "running") MUZIEK.start(ac, out, toon);
     else if (!menu || S.mute) MUZIEK.stop();
   }
+  // De meelopende liedtekst staat onderin elk scherm waar muziek klinkt
+  let regel = "";
   function toon(tekst) {
+    regel = "♪ " + tekst;
     const el = app.querySelector(".lied");
-    if (el) el.textContent = "♪ " + tekst;
+    if (el) el.textContent = regel;
+  }
+  function liedAan() {
+    menu = true;
+    if (!app.querySelector(".lied")) app.insertAdjacentHTML("beforeend", `<p class="lied" aria-live="off"></p>`);
+    if (MUZIEK.speelt) app.querySelector(".lied").textContent = regel;
+    queueMicrotask(music);
   }
   function wake() {
     try {
@@ -68,7 +77,7 @@
   function show(html) {
     running?.stop(); running = null; speelt = null;
     gast?.stop(); gast = null; SAMEN.host.spel(null);
-    menu = false; KERST.toon(!!html && !html.includes('class="game"')); queueMicrotask(music); // start en map zetten menu weer aan
+    menu = false; KERST.toon(!!html && !html.includes('class="game"')); queueMicrotask(music); // alleen tijdens het spelen blijft de muziek uit
     app.innerHTML = html;
     scrollTo(0, 0);
     return (sel) => app.querySelector(sel);
@@ -85,7 +94,7 @@
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
       <p>Handen af van die cadeautjes onder de boom. Win eerst drie spellen, dan komen de pakjes zo.</p>
       <button class="btn">Ik ben Brian, begin!</button><button class="btn alt" id="mee">👥 Meedoen met code</button></section>`);
-    menu = true;
+    liedAan();
     bottle($("section"), 0);
     $(".btn").onclick = () => { sfx("klik"); map(); };
     $("#mee").onclick = meedoen;
@@ -153,8 +162,7 @@
       ${GAMES.map((g, i) => `<button class="level ${i < S.won ? "done" : ""}" data-i="${i}" ${i > S.won && !test ? "disabled" : ""}>
         <b>${i + 1}. ${g.naam}</b><span>${i < S.won ? "Gehaald ✓" : i > S.won && !test ? "🔒 Nog op slot" : g.sub}</span></button>`).join("")}
       ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}<button class="btn klein" id="samen"></button><button class="btn klein alt" id="mee">Meedoen met code</button></div></section>`);
-    menu = true;
-    $("section").insertAdjacentHTML("afterend", `<p class="lied" aria-live="off"></p>`);
+    liedAan();
     bottle($("section"), S.won / 3);
     app.querySelectorAll(".level").forEach((b) => (b.onclick = () => intro(+b.dataset.i)));
     if (left === 0) $("#fin").onclick = finale;
@@ -184,6 +192,7 @@
       <p class="doel">Doel: ${g.doel[0].toLowerCase() + g.doel.slice(1)}</p>
       <ul>${g.uitleg.map(([a, b]) => `<li><i>${a}</i><span>${b}</span></li>`).join("")}</ul>
       <button class="btn" data-go>Start</button><button class="link" data-back>Terug</button>`), i);
+    liedAan();
   }
 
   function play(i) {
@@ -210,6 +219,7 @@
             <p class="doel">${S.lost[g.id] < HULP.length ? "J.P. heeft voor je getraind: de volgende poging gaat iets makkelijker." : "J.P. gelooft in je. Nog één keer!"}</p>
             <button class="btn" data-go>Nog een keer</button><button class="link" data-back>Terug</button>`), i);
         }
+        liedAan();
       }, g.id === "moestuin" ? 1500 : 900);
     };
     sfx("start");
@@ -236,6 +246,7 @@
     $(".confetti").innerHTML = Array.from({ length: 26 }, (_, k) =>
       `<i style="left:${Math.random() * 96}%;animation-duration:${4 + Math.random() * 4}s;animation-delay:${-Math.random() * 8}s">${em[k % em.length]}</i>`).join("");
     $(".btn").onclick = map;
+    liedAan();
     sfx("win");
   }
 
