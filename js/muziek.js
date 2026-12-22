@@ -26,7 +26,7 @@ window.MUZIEK = (() => {
     [26, 77.04, 2.929, 0.277, "de kerst- en luierblues,"],
     [28, 80.169, 2.88, 0.287, "hé, er zit poep op mijn kerstblouse!"],
     [32, 23.23, 2.667, 0.1, "Kling klokje, klingeling,"],
-    [34, 26.097, 3.521, 0.2, "wat is dat voor een bruin, warm ding?"],
+    [34, 26.097, 3.521, 0.2, "wat is dat voor een warm, bruin ding?"],
     [36, 29.818, 2.416, 0.16, "Ha, ruik ik stoofpot?"],
     [38, 32.434, 2.323, 0.19, "Nee, de luier is kapot!"],
     [40, 73.858, 2.982, 0.277, "Dit is de luierblues,"],
@@ -168,7 +168,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=827470").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=0c6944").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
