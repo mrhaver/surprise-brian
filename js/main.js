@@ -45,23 +45,23 @@
   }
   // De kerstman na elk spel: [begin, duur, tekst] uit geluid/kerstman.mp3
   const HOHO = {
-    pacman: [0.0, 5.66, "Ho ho ho! Goed gedaan, Brian! Alle flesjes binnen, en geen poep aan je sokken!"],
-    moestuin: [5.86, 5.26, "Ho ho ho! Goed gedaan! De sla is gered, het kerstdiner kan beginnen!"],
-    keuken: [11.31, 6.98, "Ho ho ho! Goed gedaan, chef! Dat ruikt heerlijk. Schep voor mij ook maar een bordje op!"],
-    slot: [18.49, 6.09, "Ho ho ho! Vrolijk kerstfeest, papa Brian! Nu mag je de cadeautjes uitpakken!"],
-    poep: [24.79, 5.92, "Ho ho, oh nee! Een volle luier! En ik heb net een schone broek aan."],
-    slakken: [30.91, 5.94, "Ho ho, helaas! De slakken hebben je sla op. Zelfs mijn rendieren eten netter."],
-    baby: [37.05, 6.05, "Ho ho ho, stop! Dat was de baby! Nu sta jij op mijn stoute lijstje."],
-    jp: [43.3, 7.4, "Ho ho ho, stop! Dat is geen mol, dat is J.P.! Jij krijgt dit jaar een zak aardappels."],
-    rommel: [50.9, 5.59, "Ho ho, bah! Er zit een luier in de stoofpot! Ik neem wel een koekje."],
-    volgorde: [56.7, 5.42, "Ho ho ho, wacht even, chef! Dat is niet de goede volgorde. Kijk eens bovenin."],
-    tijd: [62.32, 4.94, "Ho ho, helaas! Te laat! Mijn rendieren hebben al bij de buren gegeten."],
+    pacman: [0.0, 6.76, "Ho ho ho! Goed gedaan, Brian! Alle flesjes binnen, en geen poep aan je sokken!"],
+    moestuin: [6.96, 7.17, "Ho ho ho! Goed gedaan! De sla is gered, het kerstdiner kan beginnen!"],
+    keuken: [14.33, 7.65, "Ho ho ho! Goed gedaan, chef! Dat ruikt heerlijk. Schep voor mij ook maar een bordje op!"],
+    slot: [22.18, 6.94, "Ho ho ho! Vrolijk kerstfeest, papa Brian! Nu mag je de cadeautjes uitpakken!"],
+    poep: [29.32, 6.58, "Ho ho, oh nee! Een volle luier! En ik heb net een schone broek aan."],
+    slakken: [36.1, 7.26, "Ho ho, helaas! De slakken hebben je sla op. Zelfs mijn rendieren eten netter."],
+    baby: [43.56, 7.31, "Ho ho ho, stop! Dat was de baby! Nu sta jij op mijn stoute lijstje."],
+    jp: [51.07, 8.58, "Ho ho ho, stop! Dat is geen mol, dat is J.P.! Jij krijgt dit jaar een zak aardappels."],
+    rommel: [59.85, 6.4, "Ho ho, bah! Er zit een luier in de stoofpot! Ik neem wel een koekje."],
+    volgorde: [66.45, 6.53, "Ho ho ho, wacht even, chef! Dat is niet de goede volgorde. Kijk eens bovenin."],
+    tijd: [73.18, 7.0, "Ho ho, helaas! Te laat! Mijn rendieren hebben al bij de buren gegeten."],
   };
   let hohoBuf = null, hohoHaalt = false, hohoBron = null, hohoKlaar = 0, praat = "";
   function haalHoho() {
     if (hohoHaalt || hohoBuf) return;
     hohoHaalt = true;
-    fetch("geluid/kerstman.mp3?v=5032cd").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b))
+    fetch("geluid/kerstman.mp3?v=a2f71e").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b))
       .then((b) => (hohoBuf = b)).catch(() => {}).finally(() => (hohoHaalt = false));
   }
   // Muziek heel zacht op de achtergrond, en na zoveel seconden rustig terug
