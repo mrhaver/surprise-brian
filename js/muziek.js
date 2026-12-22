@@ -27,17 +27,17 @@ window.MUZIEK = (() => {
     [34.854, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
     [38.505, 1.46, 0.06, "Eerst een luiertje,"],
     [40.165, 1.584, 0.37, "en dan pas een biertje!"],
-    [41.949, 2.755, 0.13, "Game over, zei de baby blij,"],
-    [44.905, 3.222, 0.42, "en spuugde alles over mij!"],
-    [48.327, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
-    [50.375, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
-    [54.239, 1.637, 0.2, "Bibi, was jij dat?"],
-    [56.076, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
-    [58.819, 2.985, 0.105, "Rudolf heeft een rode neus,"],
-    [62.004, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
-    [64.583, 2.632, 0.277, "Dit is de luierblues,"],
-    [67.415, 2.579, 0.277, "de kerst- en luierblues,"],
-    [70.194, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
+    [41.949, 2.95, 0.09, "Game over, zei de baby blij,"],
+    [45.099, 3.062, 0.36, "en spuugde alles over mij!"],
+    [48.361, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
+    [50.409, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
+    [54.272, 1.637, 0.2, "Bibi, was jij dat?"],
+    [56.109, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
+    [58.852, 2.985, 0.105, "Rudolf heeft een rode neus,"],
+    [62.037, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
+    [64.616, 2.632, 0.277, "Dit is de luierblues,"],
+    [67.448, 2.579, 0.277, "de kerst- en luierblues,"],
+    [70.227, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
   const REGELS = {};
   for (let c = 0; c < 6; c++) {
     const b = c < 5 ? c * 16 : SLOT0;
@@ -152,7 +152,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=5a1b21").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=e5ad41").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
