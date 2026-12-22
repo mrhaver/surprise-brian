@@ -23,5 +23,7 @@ window.KERST = (() => {
   el.innerHTML = `<div class="slinger">${Array.from({ length: 13 }, (_, i) => `<i style="background:${KLEUR[i % 4]};margin-top:${[4, 10, 13, 10][i % 4]}px;animation-delay:${(i % 2) * -.9}s"></i>`).join("")}</div>` +
     Array.from({ length: 34 }, () => { const s = 3 + Math.random() * 6, d = 7 + Math.random() * 9; return `<b style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${.35 + Math.random() * .5};animation-duration:${d}s;animation-delay:${-Math.random() * d}s"></b>`; }).join("");
   document.body.prepend(el);
-  return { muts, lampjes, toon: (aan) => (el.className = aan ? "aan" : "") };
+  // J.P. met kerstmuts, gewichtjes en een ketting van lampjes
+  const JP = `<div class="foto"><img src="img/niet-meppen-groot.webp?v=2" alt="J.P. met kerstmuts en gewichtjes"><svg viewBox="0 0 620 552"><path d="M196 380Q318 570 446 380" fill="none" stroke="#1f5a3a" stroke-width="5"/><ellipse cx="208" cy="409" rx="11" ry="15" fill="#ff4b4b" class="a"/><ellipse cx="233" cy="439" rx="11" ry="15" fill="#ffc93c" class="b"/><ellipse cx="257" cy="462" rx="11" ry="15" fill="#4fd06f" class="a"/><ellipse cx="282" cy="477" rx="11" ry="15" fill="#5ab4ff" class="b"/><ellipse cx="307" cy="485" rx="11" ry="15" fill="#ff4b4b" class="a"/><ellipse cx="332" cy="485" rx="11" ry="15" fill="#ffc93c" class="b"/><ellipse cx="357" cy="477" rx="11" ry="15" fill="#4fd06f" class="a"/><ellipse cx="382" cy="462" rx="11" ry="15" fill="#5ab4ff" class="b"/><ellipse cx="408" cy="439" rx="11" ry="15" fill="#ff4b4b" class="a"/><ellipse cx="433" cy="409" rx="11" ry="15" fill="#ffc93c" class="b"/></svg></div>`;
+  return { JP, muts, lampjes, toon: (aan) => (el.className = aan ? "aan" : "") };
 })();

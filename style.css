@@ -69,9 +69,13 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 .is-foto .say{font-size:1.2rem}
 .kind{position:relative}
 .pop .kind svg{position:absolute;left:12%;top:-30%;width:88%;height:auto;max-width:none}
-.is-foto .pop{height:76%}
+.is-foto .pop{height:80%}
 .pop img{height:100%;max-width:96%;object-fit:contain;pointer-events:none;-webkit-touch-callout:none}
-.card .foto{display:block;width:min(100%,250px);margin:auto}
+.card .foto{position:relative;width:min(100%,250px);margin:auto}
+.foto img{display:block;width:100%}
+.foto svg{position:absolute;inset:0;width:100%;height:100%}
+.foto ellipse{animation:lamp 1.2s steps(2,jump-none) infinite}
+.foto .b{animation-delay:-.6s}
 .card li img{display:block;width:2.2rem}
 .up .pop{transform:none}
 .hit .pop{transform:translateY(-14%) scale(1.45,.22);transform-origin:bottom;transition-duration:.05s}
@@ -99,7 +103,7 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 @keyframes lamp{from{filter:brightness(1.15)}to{filter:brightness(.55)}}
 #kerst b{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:sneeuw linear infinite}
 @keyframes sneeuw{50%{transform:translate(18px,52vh)}to{transform:translate(-6px,104vh)}}
-@media (prefers-reduced-motion:reduce){#kerst *{animation:none}#kerst b{display:none}.auw .pop{animation:none}.confetti{display:none}.bottle .liquid{transition:none}}
+@media (prefers-reduced-motion:reduce){#kerst *,.foto ellipse{animation:none}#kerst b{display:none}.auw .pop{animation:none}.confetti{display:none}.bottle .liquid{transition:none}}
 
 #toast{position:fixed;z-index:15;left:50%;top:calc(7px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;width:max-content;max-width:94vw;padding:11px 18px;border-radius:14px;background:var(--red);color:#fff;font:400 1.2rem/1.2 Lilita,sans-serif;text-align:center;transition:transform .2s,opacity .2s;pointer-events:none}
 #toast.aan{transform:translate(-50%,0);opacity:1}

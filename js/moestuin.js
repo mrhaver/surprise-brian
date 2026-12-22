@@ -10,7 +10,7 @@
   // Plaatje en de kleuren van de brokstukken
   const PESTS = [["🐌", ["#a5673f", "#7b4526", "#e8c79a"]], ["🐛", ["#8bc34a", "#5d9732", "#d4ec8e"]], [MOL, ["#5b4a48", "#7d6866", "#f08fa0"]]];
   const KIND = `<span class="kind">👶<svg viewBox="-24 -32 58 40"><path d="M-17 0Q-10 -27 8 -28Q24 -27 26 -10Q17 -17 13 -13L17 0Z" fill="#d3202f"/><rect x="-21" y="-5" width="42" height="10" rx="5" fill="#fff"/><circle cx="26" cy="-8" r="6" fill="#fff"/></svg></span>`;
-  const FOTO = `<img src="img/niet-meppen.webp" alt="" draggable="false">`;
+  const FOTO = `<img src="img/niet-meppen.webp?v=2" alt="" draggable="false">`;
   const RUSTIG = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const TIME = 45, BABY = mix(.32, .15);
   stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
@@ -86,7 +86,7 @@
       o.sfx("auw");
       if (o.eersteKeerJP()) { // eerste klap: waarschuwing, nog geen krop kwijt
         say(b, "Niet J.P.!"); pauze = true;
-        setTimeout(() => o.melding(`<img class="foto" src="img/niet-meppen-groot.webp" alt=""><h2>Ho, stop!</h2>
+        setTimeout(() => o.melding(`${KERST.JP}<h2>Ho, stop!</h2>
           <p>Dit moet je echt niet doen! Jullie zijn een team vanaf nu.</p><p>De volgende klap kost je een krop sla.</p>`, "Oké, wij zijn een team", () => (pauze = false)), 550);
         return;
       }
