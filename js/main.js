@@ -83,7 +83,7 @@
 
   function start() {
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
-      <p>Handen af van die cadeautjes onder de boom. Win eerst drie spellen, dan mag je uitpakken.</p>
+      <p>Handen af van die cadeautjes onder de boom. Win eerst drie spellen, dan komen de pakjes zo.</p>
       <button class="btn">Ik ben Brian, begin!</button><button class="btn alt" id="mee">👥 Meedoen met code</button></section>`);
     menu = true;
     bottle($("section"), 0);
