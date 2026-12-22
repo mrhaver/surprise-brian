@@ -1,7 +1,7 @@
 (window.SPELLEN ||= {}).keuken = (stage, o) => {
   const need = { "🥩": 3, "🥕": 4, "🧅": 4, "🥔": 4, "🍺": 3 };
   const BAD = ["luier", "🧦", "🧸"];
-  const W = 360, PAN = o.easy ? 120 : 88, BADP = o.easy ? .25 : .42;
+  const W = 360, PAN = o.easy ? 115 : 82;
   const cv = document.createElement("canvas"), c = cv.getContext("2d");
   stage.append(cv);
   let H = 500, k = 1;
@@ -15,12 +15,34 @@
   size();
   addEventListener("resize", size);
 
-  let time = 50, lives = 3, next = .5, done = false, flash = 0, keys = 0;
-  const TOP = 58;
+  const TIME = 60, TOP = 58, BABY_Y = TOP + 24;
+  let time = TIME, lives = o.easy ? 5 : 3, next = 1.2, done = false, flash = 0, keys = 0;
   let items = [], pops = [];
   const pan = { x: W / 2, to: W / 2 };
-  const st = { need, pan, get items() { return items; }, get panY() { return panY(); }, stop };
+  const baby = { x: W / 2, throwIn: 2.5, sleep: 0, speenIn: o.easy ? 9 : 13 };
+  const steps = Object.keys(need);
+  const step1 = () => steps.find((s) => need[s] > 0); // wat er nu in de pan moet
+  const st = { need, pan, baby, get step() { return step1(); }, get items() { return items; }, get panY() { return panY(); }, stop };
   const panY = () => H - 74;
+  const pop = (x, s, col) => pops.push({ x: Math.max(60, Math.min(W - 60, x)), y: panY(), t: .9, s, col });
+  const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+  function caught(i) {
+    if (i.s === "speen") { baby.sleep = 6; o.sfx("slaap"); pop(i.x, "Sssst!", "#1c6f8c"); return; }
+    if (i.bad) {
+      lives--; flash = .35; o.sfx("bah"); navigator.vibrate?.(90); pop(i.x, "Bah! −1 ❤️", "#c2301a");
+      if (!lives) { done = true; o.lose({ icoon: "🧦", tekst: "Er zit van alles in je stoofpot, behalve eten. Dit wordt frietjes halen." }); }
+    } else if (i.s === step1()) {
+      need[i.s]--; o.sfx("plons");
+      if (!step1()) { done = true; pop(i.x, "Klaar!", "#2f7d4a"); o.win(); }
+      else if (!need[i.s]) { o.sfx("stap"); pop(i.x, `Nu ${step1()}!`, "#2f7d4a"); }
+      else pop(i.x, "Plons!", "#2b2117");
+    } else {
+      o.sfx("fout");
+      if (o.easy) pop(i.x, need[i.s] ? "Nog niet!" : "Genoeg!", "#b96f08");
+      else { time = Math.max(.01, time - 3); pop(i.x, `${need[i.s] ? "Nog niet!" : "Genoeg!"} −3 sec`, "#c2301a"); }
+    }
+  }
 
   function step(dt) {
     flash = Math.max(0, flash - dt);
@@ -29,35 +51,40 @@
     const sec = Math.ceil(time);
     time -= dt;
     if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
-    if (time <= 0) { time = 0; done = true; o.lose(); return; }
-    const f = 1 - time / 50;
+    if (time <= 0) { time = 0; done = true; o.lose({ icoon: "⏱️", tekst: "Te laat! Iedereen heeft honger en de stoofpot is nog niet klaar." }); return; }
+    const f = 1 - time / TIME;
     if (keys) pan.to += keys * 420 * dt;
     pan.to = Math.max(PAN / 2, Math.min(W - PAN / 2, pan.to));
     pan.x += (pan.to - pan.x) * Math.min(1, dt * 22);
+
+    // Eten: ongeveer de helft is wat je nu nodig hebt, de rest brengt je in de war.
     if ((next -= dt) <= 0) {
-      next = .68 - f * .2;
-      const want = Object.keys(need).filter((i) => need[i] > 0);
-      const bad = Math.random() < BADP;
-      const list = bad ? BAD : want;
-      items.push({ s: list[Math.floor(Math.random() * list.length)], bad, x: 26 + Math.random() * (W - 52), y: TOP - 10,
-        v: (o.easy ? 150 : 185) + f * (o.easy ? 50 : 110) + Math.random() * 40, r: Math.random() * 6, w: (Math.random() - .5) * 3 });
+      next = (o.easy ? .75 : .62) - f * .12;
+      const now = step1(), s = Math.random() < (o.easy ? .65 : .48) ? now : pick(steps.filter((x) => x !== now));
+      items.push({ s, x: 26 + Math.random() * (W - 52), y: TOP - 10, vx: 0,
+        v: (o.easy ? 150 : 200) + f * (o.easy ? 40 : 100) + Math.random() * 40, r: Math.random() * 6, w: (Math.random() - .5) * 3 });
+    }
+    // De baby kruipt achter je aan en gooit rommel naar de plek waar je pan staat.
+    if (baby.sleep > 0) baby.sleep -= dt;
+    else {
+      const go = pan.x - baby.x, max = (o.easy ? 50 : 110) * dt;
+      baby.x += Math.max(-max, Math.min(max, go));
+      if ((baby.throwIn -= dt) <= 0) {
+        baby.throwIn = (o.easy ? 3.4 : 1.55) - f * (o.easy ? .4 : .6);
+        const v = (o.easy ? 190 : 250) + f * (o.easy ? 40 : 90), t = (panY() - BABY_Y) / v;
+        items.push({ s: pick(BAD), bad: true, x: baby.x, y: BABY_Y, v, vx: (pan.x + (Math.random() - .5) * 50 - baby.x) / t, r: 0, w: 7 });
+        o.sfx("gooi");
+      }
+    }
+    if ((baby.speenIn -= dt) <= 0) {
+      baby.speenIn = o.easy ? 12 : 17;
+      items.push({ s: "speen", x: 40 + Math.random() * (W - 80), y: TOP - 10, vx: 0, v: 230, r: 0, w: 3 });
     }
     const y = panY();
     items = items.filter((i) => {
       const was = i.y;
-      i.y += i.v * dt; i.r += i.w * dt;
-      if (!done && was < y && i.y >= y && Math.abs(i.x - pan.x) < PAN / 2 + 6) {
-        if (i.bad) {
-          lives--; flash = .35; o.sfx("bah"); pops.push({ x: i.x, y, t: .7, s: "Bah!" });
-          if (!lives) { done = true; o.lose(); }
-        } else {
-          const useful = need[i.s] > 0;
-          if (useful) need[i.s]--;
-          o.sfx("plons"); pops.push({ x: i.x, y, t: .7, s: useful ? "Plons!" : "Genoeg!" });
-          if (Object.values(need).every((n) => !n)) { done = true; o.win(); }
-        }
-        return false;
-      }
+      i.y += i.v * dt; i.x += i.vx * dt; i.r += i.w * dt;
+      if (!done && was < y && i.y >= y && Math.abs(i.x - pan.x) < PAN / 2 + (i.bad ? -2 : 8)) { caught(i); return false; }
       return i.y < H + 40;
     });
   }
@@ -73,6 +100,12 @@
     c.fillStyle = "#8a5a2b"; c.beginPath(); c.ellipse(0, 3, 6, 7, 0, 0, 7); c.fill();
     c.fillStyle = "#a9d8e6"; c.fillRect(-20, -12, 8, 6); c.fillRect(12, -12, 8, 6);
   }
+  function speen() {
+    c.fillStyle = "#ffffffb0"; c.beginPath(); c.arc(0, 0, 25, 0, 7); c.fill();
+    c.strokeStyle = "#1c6f8c"; c.lineWidth = 4; c.beginPath(); c.arc(0, 11, 8, 0, 7); c.stroke();
+    c.fillStyle = "#f3b98a"; c.beginPath(); c.arc(0, -13, 7, 0, 7); c.fill();
+    c.fillStyle = "#5fb4cf"; c.beginPath(); c.ellipse(0, 0, 19, 8, 0, 0, 7); c.fill();
+  }
   function draw() {
     // Keukenmuur met tegels, aanrecht onderaan
     c.fillStyle = flash ? "#e9a08f" : "#cfe6ea"; c.fillRect(0, 0, W, H);
@@ -81,9 +114,15 @@
     for (let y = TOP; y <= H; y += 45) { c.moveTo(0, y); c.lineTo(W, y); }
     c.stroke();
     c.fillStyle = "#8a5a2b"; c.fillRect(0, H - 24, W, 24);
+    // De baby op de plank
+    c.fillStyle = "#b98150"; c.fillRect(0, BABY_Y + 20, W, 8);
+    const windup = baby.sleep <= 0 && baby.throwIn < .4;
+    c.save(); c.translate(baby.x, BABY_Y - (windup ? 5 : 0)); if (windup) c.rotate(Math.sin(performance.now() / 25) * .22);
+    emoji(baby.sleep > 0 ? "😴" : "👶", 0, 0, 42); c.restore();
+    if (baby.sleep > 0) { c.fillStyle = "#1c6f8c"; c.fillRect(baby.x - 20, BABY_Y + 30, 40 * baby.sleep / 6, 5); }
     for (const i of items) {
       c.save(); c.translate(i.x, i.y); c.rotate(Math.sin(i.r) * .5);
-      if (i.s === "luier") diaper(); else emoji(i.s, 0, 0, 36);
+      if (i.s === "luier") diaper(); else if (i.s === "speen") speen(); else emoji(i.s, 0, 0, 36);
       c.restore();
     }
     // Pan
@@ -94,23 +133,27 @@
     c.font = "19px Lilita, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff4d9";
     c.fillText("PAPA", pan.x, y + 31);
     for (const p of pops) {
-      c.font = "22px Lilita, sans-serif"; c.lineWidth = 5; c.strokeStyle = "#fff"; c.fillStyle = "#2b2117";
+      c.font = "22px Lilita, sans-serif"; c.lineWidth = 5; c.strokeStyle = "#fff"; c.fillStyle = p.col;
       c.strokeText(p.s, p.x, p.y - 50 + p.t * 30); c.fillText(p.s, p.x, p.y - 50 + p.t * 30);
     }
     // Recept
     c.fillStyle = "#fff4d9"; c.fillRect(0, 0, W, TOP - 6);
     Object.entries(need).forEach(([s, n], i) => {
-      const x = W / 5 * (i + .5);
-      c.globalAlpha = n ? 1 : .45; emoji(s, x - 14, 27, 26); c.globalAlpha = 1;
+      const x = W / 5 * (i + .5), nu = s === step1();
+      if (nu) { c.fillStyle = "#f2a51f"; c.beginPath(); c.roundRect(x - 34, 4, 68, TOP - 14, 10); c.fill(); }
+      c.globalAlpha = nu ? 1 : .4; emoji(s, x - 14, 27, 26);
       c.font = "20px Lilita, sans-serif"; c.textAlign = "left"; c.fillStyle = n ? "#2b2117" : "#2f7d4a";
-      c.fillText(n ? "×" + n : "✓", x + 5, 28);
+      c.globalAlpha = n && !nu ? .5 : 1; c.fillText(n ? "×" + n : "✓", x + 5, 28); c.globalAlpha = 1;
     });
     o.hud("❤️".repeat(lives) || "💔", `⏱️ ${Math.ceil(time)}`);
   }
 
   const area = stage.parentElement;
-  const point = (e) => { if (e.pointerType === "mouse" || e.pressure > 0 || e.type === "pointerdown") pan.to = (e.clientX - cv.getBoundingClientRect().left) / k; };
+  // Vinger of muis ergens op het scherm: de pan volgt. (Niet op pressure letten, die is op iPhones 0.)
+  const point = (e) => { pan.to = (e.clientX - cv.getBoundingClientRect().left) / k; };
+  const noScroll = (e) => e.cancelable && e.preventDefault();
   area.addEventListener("pointerdown", point); area.addEventListener("pointermove", point);
+  area.addEventListener("touchmove", noScroll, { passive: false });
   const kd = (e) => { if (e.key === "ArrowLeft") keys = -1; if (e.key === "ArrowRight") keys = 1; };
   const ku = (e) => { if (e.key.startsWith("Arrow")) keys = 0; };
   addEventListener("keydown", kd); addEventListener("keyup", ku);

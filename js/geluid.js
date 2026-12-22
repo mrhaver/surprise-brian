@@ -42,6 +42,10 @@ window.GELUID = (() => {
     hap: (c, o, t) => { for (let i = 0; i < 3; i++) noise(c, o, t + i * .09, .07, 1300 + i * 200, 1.1, 1.5); tone(c, o, t + .28, .2, [420, 260], .3); },
     // Keuken
     plons: (c, o, t) => { tone(c, o, t, .1, [900, 320], .35); tone(c, o, t + .08, .12, [380, 950], .3); noise(c, o, t, .18, 1700, .4); },
+    gooi: (c, o, t) => { tone(c, o, t, .3, [1300, 480], .14); noise(c, o, t, .12, 2200, .3, 2); },
+    fout: (c, o, t) => { tone(c, o, t, .1, [310], .22, "square"); tone(c, o, t + .13, .2, [230], .22, "square"); },
+    stap: (c, o, t) => tune(c, o, t + .08, [659, 880], .09, .35),
+    slaap: (c, o, t) => tune(c, o, t, [784, 659, 784, 659, 523], .13, .28),
     bah: (c, o, t) => { tone(c, o, t, .18, [330, 260], .35, "sawtooth"); tone(c, o, t + .2, .3, [270, 170], .35, "sawtooth"); },
   };
 })();

@@ -10,9 +10,10 @@
       uitleg: [["🐌", "Mep slakken, rupsen en mollen plat voordat ze je sla opeten."], ["👶", "Sla niet op de baby! Dat doet auw en kost je ook een krop."],
         ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
       win: "De oogst is gered en de baby zit onder de modder.", verlies: "De slakken hebben alles op." },
-    { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang alles van het recept binnen 50 seconden, dan heb je gewonnen.",
-      uitleg: [["🥕", "Bovenin zie je wat er nog in de pan moet."], ["🧦", "Ontwijk luiers, sokken en knuffels. Drie missers en het eten is mislukt."],
-        ["👆", "Sleep over het scherm om de pan te bewegen (of gebruik de pijltjes)."]],
+    { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, binnen 60 seconden.",
+      uitleg: [["🥕", "Vang wat bovenin oranje is. Iets anders vangen kost 3 seconden."], ["👶", "De baby gooit luiers, sokken en knuffels naar je pan. Drie keer raak en het eten is mislukt."],
+        ["😴", "Vang de speen, dan slaapt de baby 6 seconden."],
+        ["👆", "Sleep met je vinger om de pan te bewegen (of gebruik de pijltjes)."]],
       win: "Stoofpot met een flinke scheut bier. Heerlijk.", verlies: "Dit wordt frietjes halen." },
   ];
 
