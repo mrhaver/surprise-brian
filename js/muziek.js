@@ -21,7 +21,7 @@ window.MUZIEK = (() => {
     [24.669, 2.052, 0.16, "Ha, ruik ik stoofpot?"],
     [26.921, 1.708, 0.19, "Nee, de luier is kapot!"],
     [28.829, 2.61, 0.25, "Stille nacht, heilige nacht?"],
-    [31.639, 3.381, 0.41, "één scheetje… en iedereen lacht!"],
+    [31.639, 3.381, 0.41, "één scheetje van Manouk en iedereen lacht!"],
     [35.22, 1.425, 0.04, "Eerst een luiertje,"],
     [36.845, 1.601, 0.39, "en dan pas een biertje!"],
     [38.646, 2.632, 0.277, "Dit is de luierblues,"],
