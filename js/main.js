@@ -35,7 +35,11 @@
   function toon(tekst) {
     if (tekst) regel = "♪ " + tekst;
     const el = app.querySelector(".lied");
-    if (el) el.textContent = S.mute ? "" : !klinkt() ? "🎵 Tik op het scherm voor muziek" : MUZIEK.speelt ? regel : "";
+    if (!el) return;
+    const vraag = !S.mute && !klinkt();
+    el.classList.toggle("vraag", vraag);
+    if (vraag) { if (!el.querySelector("button")) el.innerHTML = `<button class="btn klein">🎵 Zet de muziek aan</button>`; } // de tik zelf wekt het geluid
+    else el.textContent = !S.mute && MUZIEK.speelt ? regel : "";
   }
   function liedAan() {
     menu = true;
@@ -44,6 +48,8 @@
     queueMicrotask(music);
   }
   function wake() {
+    // Niet elke aanraking telt voor de telefoon als toestemming (vegen bijvoorbeeld niet); wacht dan op de volgende.
+    if (!klinkt() && navigator.userActivation && !navigator.userActivation.isActive) return;
     try {
       if (stuk) { MUZIEK.stop(); ac.onstatechange = null; ac.close().catch(() => {}); ac = null; stuk = false; }
       if (!ac) {
@@ -54,7 +60,10 @@
         out.connect(hoofd).connect(ac.destination);
         ac.onstatechange = music;
       }
-      if (!klinkt()) ac.resume().catch(() => {});
+      if (!klinkt()) {
+        ac.resume().catch(() => {});
+        const stil = ac.createBufferSource(); stil.buffer = ac.createBuffer(1, 1, 22050); stil.connect(ac.destination); stil.start(); // iPhones willen in de tik zelf iets afspelen
+      }
       // iPhones laten het geluid na een telefoontje of andere app soms hangen: dan bij de volgende tik opnieuw beginnen
       const c = ac, t = c.currentTime;
       setTimeout(() => { if (c === ac && !document.hidden) stuk = !klinkt() || c.currentTime === t; }, 900);
