@@ -13,31 +13,31 @@ window.MUZIEK = (() => {
   const ZANG = [
     [0.0, 1.498, 0.17, "Doe maar gewoon,"],
     [1.698, 2.591, 0.31, "die luier maakt zichzelf niet schoon!"],
-    [4.489, 2.343, 0.13, "Nee, vergeet het maar,"],
-    [7.032, 3.398, 0.3, "slapen was echt zóóó vorig jaar!"],
-    [10.63, 2.401, 0.16, "Hee, ik zie poep overal,"],
-    [13.231, 2.451, 0.11, "had ik maar een overall!"],
-    [15.882, 2.082, 0.49, "Een pakje onder de boom,"],
-    [18.164, 2.167, 0.36, "het ruikt niet naar slagroom!"],
-    [20.531, 2.952, 0.14, "Kling klokje, klingelingeling,"],
-    [23.683, 3.171, 0.2, "wat is dat voor een bruin, warm ding?"],
-    [27.054, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
-    [29.32, 1.728, 0.19, "Nee, de luier is kapot!"],
-    [31.248, 3.406, 0.35, "Stille nacht, heilige nacht?"],
-    [34.854, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
-    [38.505, 1.46, 0.06, "Eerst een luiertje,"],
-    [40.165, 1.584, 0.37, "en dan pas een biertje!"],
-    [41.949, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
-    [43.997, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
-    [47.86, 2.808, 0.297, "Game over, zei de baby blij,"],
-    [50.868, 3.623, 0.297, "en spuugde alles over mij-ie-ei!"],
-    [54.692, 1.637, 0.2, "Bibi, was jij dat?"],
-    [56.529, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
-    [59.272, 2.985, 0.105, "Rudolf heeft een rode neus,"],
-    [62.457, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
-    [65.036, 2.632, 0.277, "Dit is de luierblues,"],
-    [67.868, 2.579, 0.277, "de kerst- en luierblues,"],
-    [70.647, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
+    [4.489, 2.212, 0.06, "Nee, vergeet het maar,"],
+    [6.901, 3.428, 0.33, "slapen is echt zóóó vorig jaar!"],
+    [10.529, 2.401, 0.16, "Hee, ik zie poep overal,"],
+    [13.13, 2.451, 0.11, "had ik maar een overall!"],
+    [15.781, 2.082, 0.49, "Een pakje onder de boom,"],
+    [18.063, 2.167, 0.36, "het ruikt niet naar slagroom!"],
+    [20.43, 2.952, 0.14, "Kling klokje, klingelingeling,"],
+    [23.582, 3.171, 0.2, "wat is dat voor een bruin, warm ding?"],
+    [26.953, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
+    [29.219, 1.728, 0.19, "Nee, de luier is kapot!"],
+    [31.147, 3.406, 0.35, "Stille nacht, heilige nacht?"],
+    [34.753, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
+    [38.404, 1.46, 0.06, "Eerst een luiertje,"],
+    [40.064, 1.584, 0.37, "en dan pas een biertje!"],
+    [41.848, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
+    [43.896, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
+    [47.759, 2.808, 0.297, "Game over, zei de baby blij,"],
+    [50.767, 3.623, 0.297, "en spuugde alles over mij-ie-ei!"],
+    [54.59, 1.637, 0.2, "Bibi, was jij dat?"],
+    [56.427, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
+    [59.17, 2.985, 0.105, "Rudolf heeft een rode neus,"],
+    [62.355, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
+    [64.934, 2.632, 0.277, "Dit is de luierblues,"],
+    [67.766, 2.579, 0.277, "de kerst- en luierblues,"],
+    [70.545, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
   const REGELS = {};
   for (let c = 0; c < 6; c++) {
     const b = c < 5 ? c * 16 : SLOT0;
@@ -152,7 +152,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=1747d6").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=a846dd").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
