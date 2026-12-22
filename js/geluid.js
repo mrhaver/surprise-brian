@@ -34,6 +34,16 @@ window.GELUID = (() => {
     rol: (c, o, t) => tune(c, o, t, [523, 659, 880, 1175], .06),
     veeg: (c, o, t) => { noise(c, o, t, .22, 2600, .5); tone(c, o, t + .05, .2, [500, 1400], .28); },
     prot: (c, o, t) => { for (let i = 0; i < 7; i++) tone(c, o, t + i * .065, .075, [150 - i * 8, 105 - i * 6], .4, "sawtooth"); noise(c, o, t, .45, 500, .4); },
+    // De grote scheet van Bibi: flappert ongelijk, zakt weg en eindigt met een piepje. Ook met boventonen, zodat een telefoon hem laat horen
+    scheet: (c, o, t) => {
+      const h = [165, 150, 172, 140, 150, 128, 138, 116, 124, 108, 118, 104, 122, 150, 190, 235];
+      let x = t;
+      h.forEach((f, i) => {
+        const d = [.058, .072, .05, .08][i % 4] * (i > 12 ? .75 : 1);
+        tone(c, o, x, d * 1.1, [f * 1.12, f * .8], .5, "sawtooth"); tone(c, o, x, d, [f * 3.1, f * 2.3], .2, "square"); noise(c, o, x, d * .8, 900, .35);
+        x += d;
+      });
+    },
     // Klein, stiekem scheetje: steeds net anders
     poepje: (c, o, t) => { const k = 2 + Math.floor(Math.random() * 4), h = 120 + Math.random() * 150; for (let i = 0; i < k; i++) tone(c, o, t + i * .05, .06, [h - i * 6, h * .7], .35, "sawtooth"); noise(c, o, t, k * .05, 700, .2); },
     miauw: (c, o, t) => { tone(c, o, t, .6, [620, 1050, 980, 560], .3, "sawtooth"); tone(c, o, t, .6, [1240, 2100, 1960, 1120], .08, "triangle"); },

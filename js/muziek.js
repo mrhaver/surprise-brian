@@ -132,7 +132,7 @@ window.MUZIEK = (() => {
         klap(T(0), E); klok(T(0), 76, 1.2, .12); klok(T(0), 80, 1.2, .1);
         for (let i = 1; i < 4; i++) slee(T(i), .2);
       } else {
-        const stop = !solo && k < 8, r = solo ? SOLO_AKKOORD[k] : stop ? E : REFREIN[k - 8], eind = stop ? 3 : 4;
+        const stop = !solo && k < 8, r = solo ? SOLO_AKKOORD[k] : stop ? E : REFREIN[k - 8], scheet = n === SLOT0 - 1, eind = scheet ? 2 : stop ? 3 : 4;
         [0, 4, 7, 9].slice(0, eind).forEach((s, i) => bass(T(i), r + s, BEAT * .85));
         for (let i = 0; i < eind; i++) {
           const top = r + 12 + (i % 2 ? 9 : 7);
@@ -141,8 +141,8 @@ window.MUZIEK = (() => {
           i % 2 ? snare(T(i)) : kick(T(i));
         }
         // Twee klappen als opmaat naar de volgende stop
-        if (stop || k === 15 || (solo && k === 7)) { klap(T(3), stop ? E : B, .8); klap(T(3 + a), stop ? E : B, .8); }
-        const lick = solo ? SOLO[k] : n === SLOT0 + 13 ? null : lickVoor(k, vers), kerst = solo ? k < 4 : [1, 5, 11].includes(k);
+        if (stop || k === 15) { klap(T(3), stop ? E : B, .8); klap(T(3 + a), stop ? E : B, .8); }
+        const lick = scheet ? null : solo ? SOLO[k] : n === SLOT0 + 13 ? null : lickVoor(k, vers), kerst = solo ? k < 4 : [1, 5, 11].includes(k);
         lick?.forEach(([b, m, d]) => { harp(T(b), m, d * BEAT * .96); if (kerst) klok(T(b), m + 12, .9, .18); }); // klokjes spelen alleen de kerstliedjes mee
         // Klokjes door het refrein
         if (!stop && !solo) [0, 7, 12, 16].forEach((x, i) => klok(T(i), r + 36 + x, .9, .11));
@@ -150,13 +150,13 @@ window.MUZIEK = (() => {
       // Geluidjes na de grappen
       if (!solo && k === 7) (vers % 2 ? G.miauw : G.auw)(c, zacht(.4), T(0));
       if (n === 35 || n === SOLO0 + 2) G.miauw(c, zacht(.5), T(1));
-      if (n === SLOT0 - 1) G.prot(c, zacht(.9), T(2)); // wie was dat?
+      if (n === SLOT0 - 1) G.scheet(c, zacht(1.5), T(2)); // de band valt stil: wie was dat?
       if (!solo && k === 15) G.prot(c, zacht(.5), T(1));
       // Bibi antwoordt, en miauwt verder af en toe zomaar ergens
       if (n === SLOT0) G.miauw(c, zacht(.75), T(2 + a));
       else if (n !== SLOT0 - 1 && n !== SLOT0 + 1 && lot(4) < .09) G.miauw(c, zacht(.3 + lot(5) * .3), T(Math.floor(lot(6) * 3) + z));
       // Stiekeme poepjes, steeds op een andere plek
-      if (k !== 15 && lot(1) < .28) G.poepje(c, zacht(.4 + lot(2) * .5), T(Math.floor(lot(3) * 3) + a));
+      if (k !== 15 && n !== SLOT0 - 1 && lot(1) < .28) G.poepje(c, zacht(.4 + lot(2) * .5), T(Math.floor(lot(3) * 3) + a));
       const v = REGELS[n]?.stem;
       if (v && (stem || geladen)) {
         const x = c.createBufferSource(); x.buffer = stem || geladen; x.connect(voice);
