@@ -132,6 +132,9 @@ window.MUZIEK = (() => {
       if (n === 35 || n === 66) G.miauw(c, zacht(.5), T(1));
       if (n === 71) G.prot(c, zacht(.9), T(2)); // wie was dat?
       if (!solo && k === 15) G.prot(c, zacht(.5), T(1));
+      // Bibi antwoordt, en miauwt verder af en toe zomaar ergens
+      if (n === 72) G.miauw(c, zacht(.75), T(2 + a));
+      else if (n !== 71 && n !== 73 && lot(4) < .09) G.miauw(c, zacht(.3 + lot(5) * .3), T(Math.floor(lot(6) * 3) + z));
       // Stiekeme poepjes, steeds op een andere plek
       if (k !== 15 && lot(1) < .28) G.poepje(c, zacht(.4 + lot(2) * .5), T(Math.floor(lot(3) * 3) + a));
       const v = REGELS[n]?.stem;
