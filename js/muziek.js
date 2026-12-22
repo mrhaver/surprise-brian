@@ -32,28 +32,28 @@ window.MUZIEK = (() => {
     [40, 46.05, 2.65, 0.3, "Dit is de luierblues,"],
     [42, 48.9, 2.16, 0.3, "de kerst- en luierblues,"],
     [44, 51.26, 2.93, 0.13, "hé, er zit poep op mijn kerstblouse!"],
-    [48, 54.39, 3.02, 0.2, "Stille nacht, heilige nacht?"],
-    [50, 57.61, 3.28, 0.27, "één scheetje van Manouk en iedereen lacht!"],
-    [52, 61.09, 1.3, -0.02, "Eerst een luiertje,"],
-    [54, 62.59, 1.6, 0.26, "en dan pas een biertje!"],
-    [56, 64.39, 2.64, 0.3, "Dit is de luierblues,"],
-    [58, 67.23, 2.52, 0.33, "de kerst- en luierblues,"],
-    [60, 69.95, 2.77, 0.1, "hé, er zit poep op mijn kerstblouse!"],
-    [64, 72.92, 2.08, -0.31, "Vroeger ging ik laat naar bed,"],
-    [66, 75.2, 2.46, 0.09, "nu heeft de baby de wekker gezet!"],
-    [68, 77.86, 2.8, -0.04, "Game over, zei de baby blij,"],
-    [69, 80.86, 3.46, -1.689, "en spuugde alles over mij-ie-ei!"],
-    [72, 84.52, 2.75, 0.32, "Dit is de luierblues,"],
-    [74, 87.47, 2.16, 0.35, "de kerst- en luierblues,"],
-    [76, 89.83, 2.82, 0.09, "hé, er zit poep op mijn kerstblouse!"],
-    [88, 92.85, 1.81, -0.46, "Bibi, was jij dat?"],
-    [90, 94.86, 2.53, 0.25, "Of komt het uit iemand anders z'n gat?"],
-    [92, 97.59, 2.83, 0.13, "Rudolf heeft een rode neus,"],
-    [94, 100.62, 3.1, 0.18, "ja, van die luierlucht, echt heus!"],
-    [96, 103.92, 2.65, 0.3, "Dit is de luierblues,"],
-    [98, 106.77, 2.16, 0.3, "de kerst- en luierblues,"],
-    [100, 109.13, 4.027, 0.277, "het is maar goed dat er een lied bestaat,"],
-    [102, 113.357, 3.375, 0.277, "dat over kerstluiers gaat!"]];
+    [48, 54.39, 3.046, 0.29, "Stille nacht, heilige nacht?"],
+    [50, 57.636, 3.28, 0.27, "één scheetje van Manouk en iedereen lacht!"],
+    [52, 61.116, 1.3, -0.02, "Eerst een luiertje,"],
+    [54, 62.616, 1.6, 0.26, "en dan pas een biertje!"],
+    [56, 64.416, 2.64, 0.3, "Dit is de luierblues,"],
+    [58, 67.256, 2.52, 0.33, "de kerst- en luierblues,"],
+    [60, 69.976, 2.77, 0.1, "hé, er zit poep op mijn kerstblouse!"],
+    [64, 72.946, 2.08, -0.31, "Vroeger ging ik laat naar bed,"],
+    [66, 75.226, 2.46, 0.09, "nu heeft de baby de wekker gezet!"],
+    [68, 77.886, 2.8, -0.04, "Game over, zei de baby blij,"],
+    [69, 80.886, 3.46, -1.689, "en spuugde alles over mij-ie-ei!"],
+    [72, 84.546, 2.75, 0.32, "Dit is de luierblues,"],
+    [74, 87.496, 2.16, 0.35, "de kerst- en luierblues,"],
+    [76, 89.856, 2.82, 0.09, "hé, er zit poep op mijn kerstblouse!"],
+    [88, 92.876, 1.81, -0.46, "Bibi, was jij dat?"],
+    [90, 94.886, 2.53, 0.25, "Of komt het uit iemand anders z'n gat?"],
+    [92, 97.616, 2.83, 0.13, "Rudolf heeft een rode neus,"],
+    [94, 100.646, 3.1, 0.18, "ja, van die luierlucht, echt heus!"],
+    [96, 103.946, 2.86, 0.365, "Dit is de luierblues,"],
+    [98, 107.006, 2.72, 0.422, "de kerst- en luierblues,"],
+    [99, 109.926, 4.2, -1.619, "het is maar goed dat er een lied bestaat,"],
+    [101, 114.326, 3.62, -1.482, "dat over kerstluiers gaat!"]];
   const REGELS = {};
   ZANG.forEach(([n, begin, duur, aanloop, tekst], i) => {
     // De tweede helft van een grap (en van de slotzin) komt achter de eerste helft in beeld
@@ -142,7 +142,7 @@ window.MUZIEK = (() => {
         }
         // Twee klappen als opmaat naar de volgende stop
         if (stop || k === 15 || (solo && k === 7)) { klap(T(3), stop ? E : B, .8); klap(T(3 + a), stop ? E : B, .8); }
-        const lick = solo ? SOLO[k] : n === SLOT0 + 13 ? null : lickVoor(k, vers), kerst = solo ? k < 4 : [1, 5, 11].includes(k);
+        const lick = solo ? SOLO[k] : n === SLOT0 + 11 || n === SLOT0 + 13 ? null : lickVoor(k, vers), kerst = solo ? k < 4 : [1, 5, 11].includes(k);
         lick?.forEach(([b, m, d]) => { harp(T(b), m, d * BEAT * .96); if (kerst) klok(T(b), m + 12, .9, .18); }); // klokjes spelen alleen de kerstliedjes mee
         // Klokjes door het refrein
         if (!stop && !solo) [0, 7, 12, 16].forEach((x, i) => klok(T(i), r + 36 + x, .9, .11));
@@ -168,7 +168,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=444900").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=7d28a9").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
