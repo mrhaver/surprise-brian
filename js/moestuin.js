@@ -82,7 +82,7 @@
       lose(b, "AUW!", { icoon: "😭", tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
     } else if (k === "foto") {
       o.sfx("auw");
-      lose(b, "Niet Jessie!", { icoon: `<img class="foto" src="img/niet-meppen-groot.webp" alt="">`, tekst: "Jessie mag je niet slaan! En pas op, die gewichtjes zijn er niet voor niks." });
+      lose(b, "Niet J.P.!", { icoon: `<img class="foto" src="img/niet-meppen-groot.webp" alt="">`, tekst: "J.P. mag je niet slaan! En pas op, die gewichtjes zijn er niet voor niks." });
     } else { smash(b); o.sfx("mep"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
   }));
 

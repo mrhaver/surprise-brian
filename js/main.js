@@ -8,7 +8,7 @@
       win: "Alle flesjes binnen, en je handen zijn nog schoon.", verlies: "Dat werd een volle luier." },
     { id: "moestuin", naam: "Moestuin-meppen", sub: "Red je groenten", icoon: "🥬", doel: "Bescherm je sla 45 seconden lang, tot de oogst. Al je sla kwijt? Dan heb je verloren.",
       uitleg: [["🐌", "Mep slakken, rupsen en mollen plat voordat ze je sla opeten."], ["👶", "Sla niet op de baby! Dat doet auw en kost je ook een krop."],
-        ["<img src='img/niet-meppen.webp' alt=''>", "Jessie mag je ook niet slaan. Echt niet doen!"],
+        ["<img src='img/niet-meppen.webp' alt=''>", "J.P. mag je ook niet slaan. Echt niet doen!"],
         ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
       win: "De oogst is gered en de baby zit onder de modder.", verlies: "De slakken hebben alles op." },
     { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, binnen 60 seconden.",
