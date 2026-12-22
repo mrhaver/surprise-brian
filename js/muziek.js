@@ -35,17 +35,25 @@ window.MUZIEK = (() => {
   REGELS[64] = { tekst: "(jingelbelletjes-solo)" };
   // Mondharmonica: [tel, noot, lengte in tellen]
   // Kerstliedjes in shuffle: Jingle Bells en Deck the Halls (beide rechtenvrij)
-  const ANTWOORD = [
+  const KERSTLICK = [
     [[0, 68, a], [a, 68, z], [1, 68, .9], [2, 68, a], [2 + a, 68, z], [3, 68, .9]],
     [[0, 71, a], [a, 69, z], [1, 68, a], [1 + a, 66, z], [2, 64, a], [2 + a, 66, z], [3, 68, a], [3 + a, 64, z]],
     [[0, 68, a], [a, 71, z], [1, 64, a], [1 + a, 66, z], [2, 68, 1.7]],
     [[0, 66, z], [z, 68, z], [a, 69, z], [1, 66, a], [1 + a, 68, z], [2, 66, a], [2 + a, 64, z], [3, 64, .9]]];
-  // Solo: Jingle Bells (James Pierpont, 1857, rechtenvrij) als shuffle
-  const SOLO_AKKOORD = [E, E, E, E, A, E, B, B];
+  // Echte blueslicks met blue notes
+  const BLUESLICK = [
+    [[0, 71, a], [a, 74, z], [1, 76, 1], [2, 74, a], [2 + a, 71, z], [3, 69, .9]],
+    [[0, 76, 1], [1, 79, a], [1 + a, 76, z], [2, 74, a], [2 + a, 76, z], [3, 71, .9]],
+    [[0, 64, a], [a, 67, z], [1, 69, a], [1 + a, 70, z], [2, 71, 1.8]],
+    [[a, 79, z], [1, 76, a], [1 + a, 74, z], [2, 71, a], [2 + a, 69, z], [3, 67, .9]]];
+  // Kerst en blues geven elkaar om de beurt antwoord
+  const lickVoor = (k, vers) => ({ 1: KERSTLICK, 3: BLUESLICK, 5: KERSTLICK, 7: BLUESLICK, 9: BLUESLICK, 11: KERSTLICK, 13: BLUESLICK })[k]?.[(vers + (k >> 1)) % 4];
+  // Solo: vier maten Jingle Bells (James Pierpont, 1857, rechtenvrij), dan vier maten blues
+  const SOLO_AKKOORD = [E, E, E, E, B, A, E, B];
   const SOLO = [
     [[0, 68, 1], [1, 68, 1], [2, 68, 1.7]], [[0, 68, 1], [1, 68, 1], [2, 68, 1.7]], [[0, 68, 1], [1, 71, 1], [2, 64, 1 + a], [3 + a, 66, z]], [[0, 68, 3]],
-    [[0, 69, 1], [1, 69, 1], [2, 69, 1 + a], [3 + a, 69, z]], [[0, 69, 1], [1, 68, 1], [2, 68, 1], [3, 68, a], [3 + a, 68, z]],
-    [[0, 68, 1], [1, 66, 1], [2, 66, 1], [3, 68, 1]], [[0, 66, 1.8], [2, 71, 1]]];
+    [[0, 83, 1.6], [1 + a, 81, z], [2, 79, 1], [3, 76, 1]], [[0, 81, a], [a, 79, z], [1, 76, 1], [2, 74, a], [2 + a, 71, z], [3, 69, 1]],
+    [[0, 71, a], [a, 69, z], [1, 67, a], [1 + a, 69, z], [2, 64, 1.9]], [[0, 71, a], [a, 74, z], [1, 71, 1]]];
 
   function make(c, out, stem) {
     const bus = c.createGain(); bus.connect(out);
@@ -104,8 +112,8 @@ window.MUZIEK = (() => {
         }
         // Twee klappen als opmaat naar de volgende stop
         if (stop || k === 15 || (solo && k === 7)) { klap(T(3), stop ? E : B, .8); klap(T(3 + a), stop ? E : B, .8); }
-        const lick = solo ? SOLO[k] : stop ? ANTWOORD[(vers + (k >> 1)) % 4] : k === 9 || k === 11 || k === 13 ? ANTWOORD[(vers + (k >> 1)) % 4] : null;
-        lick?.forEach(([b, m, d]) => { harp(T(b), m, d * BEAT * .96); klok(T(b), m + 12, .9, solo ? .18 : .16); });
+        const lick = solo ? SOLO[k] : lickVoor(k, vers), kerst = solo ? k < 4 : [1, 5, 11].includes(k);
+        lick?.forEach(([b, m, d]) => { harp(T(b), m, d * BEAT * .96); if (kerst) klok(T(b), m + 12, .9, .18); }); // klokjes spelen alleen de kerstliedjes mee
         // Klokjes door het refrein
         if (!stop && !solo) [0, 7, 12, 16].forEach((x, i) => klok(T(i), r + 36 + x, .9, .11));
       }
