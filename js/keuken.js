@@ -50,6 +50,18 @@
     }
   }
 
+  st.pest = (naam, plek) => {
+    if (done) return false;
+    items.push({ s: "luier", bad: true, naam, x: W * [.18, .5, .82][plek % 3], y: TOP - 10, vx: 0, v: mix(260, 170), r: 0, w: 5 });
+    o.sfx("gooi");
+    return true;
+  };
+  st.help = (naam) => {
+    if (done || items.some((i) => i.s === "speen")) return false;
+    items.push({ s: "speen", naam, x: Math.max(40, Math.min(W - 40, pan.x)), y: TOP - 10, vx: 0, v: 200, r: 0, w: 3 });
+    return true;
+  };
+
   function step(dt) {
     flash = Math.max(0, flash - dt);
     pops = pops.filter((p) => (p.t -= dt) > 0);
@@ -130,6 +142,10 @@
       c.save(); c.translate(i.x, i.y); c.rotate(Math.sin(i.r) * .5);
       if (i.s === "luier") diaper(); else if (i.s === "speen") speen(); else emoji(i.s, 0, 0, 36);
       c.restore();
+      if (i.naam) {
+        c.font = "16px Lilita, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 4; c.strokeStyle = "#fff"; c.fillStyle = "#c2301a";
+        c.strokeText(i.naam, i.x, i.y - 30); c.fillText(i.naam, i.x, i.y - 30);
+      }
     }
     // Pan
     const y = panY(), l = pan.x - PAN / 2;

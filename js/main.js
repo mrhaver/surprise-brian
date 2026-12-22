@@ -22,7 +22,7 @@
   const test = new URLSearchParams(location.search).has("test");
   let S = { won: 0, lost: {}, mute: false };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
-  if (test) S = { won: 0, lost: {}, mute: S.mute }; // testen begint steeds opnieuw
+  if (test) S = { won: 0, lost: {}, mute: S.mute, code: S.code, gast: S.gast }; // testen begint steeds opnieuw
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Geluid
@@ -64,9 +64,10 @@
   new Image().src = "img/niet-meppen-groot.webp"; // alvast laden
 
   // Schermen
-  let running = null;
+  let running = null, gast = null;
   function show(html) {
-    running?.stop(); running = null;
+    running?.stop(); running = null; speelt = null;
+    gast?.stop(); gast = null; SAMEN.host.spel(null);
     menu = false; queueMicrotask(music); // start en map zetten menu weer aan
     app.innerHTML = html;
     scrollTo(0, 0);
@@ -83,10 +84,63 @@
   function start() {
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
       <p>Handen af van die cadeautjes. Win eerst drie spellen, dan mag je uitpakken.</p>
-      <button class="btn">Begin</button></section>`);
+      <button class="btn">Begin</button><button class="link" id="mee">Ik ben Brian niet, ik doe mee als pestkop</button></section>`);
     menu = true;
     bottle($("section"), 0);
     $(".btn").onclick = () => { sfx("klik"); map(); };
+    $("#mee").onclick = meedoen;
+  }
+
+  // Andere telefoon: meedoen als pestkop
+  function meedoen() {
+    show("");
+    S.gast ||= {};
+    gast = SAMEN.gast(app, { sfx, terug: S.won ? map : start, bewaard: S.gast, bewaar: save });
+  }
+
+  // Brians telefoon: anderen laten meedoen
+  const DOET = {
+    pacman: { pest: "laat een poepje los!", help: "gooit een wc-rol. Lief!" },
+    moestuin: { pest: "stuurt een beest!", help: "plant een krop sla. Lief!" },
+    keuken: { pest: "gooit een luier!", help: "gooit een speen. Lief!" },
+  };
+  let speelt = null, toastTimer = 0;
+  function toast(tekst, lief) {
+    let el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.append(el); }
+    el.textContent = tekst; el.className = lief ? "aan lief" : "aan";
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.className = ""), 2200);
+  }
+  const samenCb = {
+    rust: () => 2500 + 3500 * (speelt ? hulp(speelt) : 0),
+    actie: (wat, naam, plek) => {
+      if (!speelt || !running?.[wat]?.(naam, plek)) return false;
+      toast(`${naam} ${DOET[speelt.id][wat]}`, wat === "help");
+      return true;
+    },
+    namen: (lijst, nieuw) => { if (nieuw) { toast(`${nieuw} doet mee!`, true); sfx("rol"); } samenTekst(); },
+  };
+  const wie = () => { const n = SAMEN.host.namen(); return n.length ? n.join(", ") : "Nog niemand"; };
+  function samenTekst() {
+    const k = document.getElementById("samen"), l = document.getElementById("wie");
+    if (k) k.textContent = SAMEN.host.actief ? `👥 Code ${SAMEN.host.code} · ${SAMEN.host.namen().length} ${SAMEN.host.namen().length === 1 ? "doet" : "doen"} mee` : "👥 Samen spelen";
+    if (l) l.textContent = wie();
+  }
+  async function samen() {
+    sfx("klik");
+    let o = overlay(`<div class="big">📡</div><h2>Even verbinden…</h2>`);
+    try {
+      S.code = await SAMEN.host.open(S.code, samenCb); save();
+      o.querySelector(".card").innerHTML = `<h2>Samen spelen</h2>
+        <p>Laat de anderen de QR-code op de fles scannen, op "ik doe mee als pestkop" tikken en deze code invullen:</p>
+        <p class="code">${SAMEN.host.code}</p><p><b>Wie doen er mee?</b><br><span id="wie"></span></p>
+        <button class="btn">Klaar</button><button class="link">Stoppen met samen spelen</button>`;
+      o.querySelector(".link").onclick = () => { SAMEN.host.sluit(); S.code = ""; save(); o.remove(); samenTekst(); };
+    } catch {
+      o.querySelector(".card").innerHTML = `<div class="big">📡</div><h2>Dat lukt nu niet</h2><p>Controleer je internet en probeer het nog eens. Alleen spelen kan gewoon.</p><button class="btn">Oké</button>`;
+    }
+    o.querySelector(".btn").onclick = () => o.remove();
+    samenTekst();
   }
 
   function map() {
@@ -95,12 +149,13 @@
       <h2>${left === 0 ? "De fles is vol!" : left === 3 ? "Vul de fles" : `Nog ${left} te gaan`}</h2>
       ${GAMES.map((g, i) => `<button class="level ${i < S.won ? "done" : ""}" data-i="${i}" ${i > S.won && !test ? "disabled" : ""}>
         <b>${i + 1}. ${g.naam}</b><span>${i < S.won ? "Gehaald ✓" : i > S.won && !test ? "🔒 Nog op slot" : g.sub}</span></button>`).join("")}
-      ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}</div></section>`);
+      ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}<button class="link" id="samen"></button></div></section>`);
     menu = true;
     $("section").insertAdjacentHTML("afterend", `<p class="lied" aria-live="off"></p>`);
     bottle($("section"), S.won / 3);
     app.querySelectorAll(".level").forEach((b) => (b.onclick = () => intro(+b.dataset.i)));
     if (left === 0) $("#fin").onclick = finale;
+    $("#samen").onclick = samen; samenTekst();
   }
 
   function overlay(html) {
@@ -135,12 +190,13 @@
     let over = false;
     const end = (won, reden) => {
       if (over) return;
-      over = true;
+      over = true; speelt = null;
       sfx(won ? "win" : "lose");
       if (won) S.won = Math.max(S.won, i + 1);
       else S.lost[g.id] = (S.lost[g.id] || 0) + 1;
       save();
       setTimeout(() => {
+        SAMEN.host.uitslag(g.id, won, won && S.won === 3); SAMEN.host.spel(null);
         running?.stop(); running = null;
         if (won) {
           const o = overlay(`<div class="big">${g.icoon}</div><h2>Gewonnen!</h2><p>${g.win}</p>
@@ -154,6 +210,7 @@
       }, g.id === "moestuin" ? 1500 : 900);
     };
     sfx("start");
+    speelt = g; SAMEN.host.spel(g.id);
     running = window.current = window.SPELLEN[g.id]($(".stage"), {
       hulp: hulp(g), sfx,
       eersteKeerJP: () => { if (S.jp) return false; S.jp = true; save(); return true; },
@@ -162,7 +219,7 @@
         m.querySelector(".btn").onclick = () => { sfx("klik"); m.remove(); verder(); };
       },
       win: () => end(true), lose: (reden) => end(false, reden),
-      hud: (a, b) => { if (l.textContent !== a) l.textContent = a; if (r.textContent !== b) r.textContent = b; },
+      hud: (a, b) => { if (l.textContent !== a) l.textContent = a; if (r.textContent !== b) r.textContent = b; SAMEN.host.stand(`${a}  ${b}`); },
     });
   }
 
@@ -179,5 +236,7 @@
     sfx("win");
   }
 
+  // Na herladen de anderen weer laten aanhaken
+  if (S.code) SAMEN.host.open(S.code, samenCb).then((c) => { S.code = c; save(); samenTekst(); }).catch(() => {});
   if (test || S.won) map(); else start();
 })();

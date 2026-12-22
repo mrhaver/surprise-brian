@@ -88,3 +88,25 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 .confetti i{position:absolute;top:-10%;font-style:normal;font-size:1.7rem;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(125dvh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.auw .pop{animation:none}.confetti{display:none}.bottle .liquid{transition:none}}
+
+#toast{position:fixed;z-index:15;left:50%;top:calc(7px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;width:max-content;max-width:94vw;padding:11px 18px;border-radius:14px;background:var(--red);color:#fff;font:400 1.2rem/1.2 Lilita,sans-serif;text-align:center;transition:transform .2s,opacity .2s;pointer-events:none}
+#toast.aan{transform:translate(-50%,0);opacity:1}
+#toast.lief{background:var(--baby);color:var(--ink)}
+.code{font:400 4rem/1 Lilita,sans-serif;letter-spacing:.12em;color:var(--red);margin-right:-.12em}
+.big{font-size:3.4rem;line-height:1}
+.screen.gast{gap:14px}
+.gast h2{padding:0 44px}
+.pad:has(:nth-child(12)) button{min-height:50px;font-size:1.6rem}
+.gast form{display:grid;gap:14px;width:100%;max-width:300px}
+.gast label{display:grid;gap:4px;text-align:left}
+.gast input{font:400 1.5rem Lilita,sans-serif;padding:10px 14px;border:0;border-radius:12px;background:var(--foam);color:var(--ink);width:100%}
+.gast input:focus-visible{outline:3px solid var(--amber)}
+.fout{color:#ffb3a3;font-weight:800}
+.fout:empty{display:none}
+.pad{display:grid;grid-template-columns:repeat(var(--k),1fr);gap:10px;width:100%;max-width:340px}
+.pad button{position:relative;overflow:hidden;font-size:2rem;min-height:62px;border-radius:14px;background:var(--hop2);touch-action:manipulation}
+.pad button:disabled,.btn.alt:disabled{opacity:.45;cursor:default}
+.pad button:disabled::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--amber);transform-origin:left;animation:rust var(--rust,1s) linear forwards}
+@keyframes rust{from{transform:scaleX(0)}}
+.stand{font:400 1.2rem Lilita,sans-serif;color:var(--amber);min-height:1.5em}
+.melding{min-height:1.5em}

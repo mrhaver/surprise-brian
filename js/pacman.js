@@ -88,6 +88,21 @@
   }
   st.steer = steer;
 
+  // Een pestkop laat in een hoek een extra poepje los, dat na een paar seconden weer verdwijnt.
+  st.pest = (naam, plek) => {
+    if (done || dead || ready > 0 || ghosts.filter((g) => g.naam).length >= 2) return false;
+    const hoek = [[1, 1], [13, 1], [1, 15], [13, 15]].map(([x, y]) => ({ x, y })), ver = (h) => Math.hypot(h.x - pac.x, h.y - pac.y);
+    let h = hoek[plek % 4];
+    if (ver(h) < 6) h = hoek.reduce((a, b) => (ver(b) > ver(a) ? b : a)); // niet boven op Brian
+    ghosts.push({ ...mk(h), i: 0, wait: .6, scared: false, naam, over: mix(9, 5) });
+    return true;
+  };
+  st.help = () => {
+    if (done || dead || ready > 0) return false;
+    fright = Math.max(fright, FRIGHT); ghosts.forEach((g) => (g.scared = true)); o.sfx("rol");
+    return true;
+  };
+
   function step(dt) {
     if (done) return;
     if (ready > 0) {
@@ -98,13 +113,15 @@
     clock += dt;
     if (fright > 0 && (fright -= dt) <= 0) ghosts.forEach((g) => (g.scared = false));
     if (pac.slide) { pac.slide = pac.slide.map((v) => v * Math.exp(-dt * 28)); if (Math.hypot(...pac.slide) < .02) pac.slide = null; }
+    ghosts = ghosts.filter((g) => !g.naam || (g.over -= dt) > 0);
     move(pac, SPEED * dt, pacChoose);
     for (const g of ghosts) {
       if (g.wait > 0) { g.wait -= dt; continue; }
       move(g, GSPEED * (g.scared ? .55 : 1) * dt, ghostChoose);
       const [a, b] = pos(g), [x, y] = pos(pac);
       if (!done && Math.hypot(a - x, b - y) < .62) {
-        if (g.scared) { Object.assign(g, mk(PEN), { scared: false, wait: 3 }); o.sfx("veeg"); }
+        if (g.scared && g.naam) { g.over = 0; o.sfx("veeg"); }
+        else if (g.scared) { Object.assign(g, mk(PEN), { scared: false, wait: 3 }); o.sfx("veeg"); }
         else {
           lives--; o.sfx("prot");
           if (!lives) { done = true; o.lose(); } else { dead = true; ready = 1; }
@@ -158,7 +175,13 @@
         const flash = fright < 2 && Math.floor(fright * 5) % 2;
         c.fillStyle = flash ? "#c2452d" : "#a9d8e6"; c.beginPath(); c.arc(X, Y, T * .55, 0, 7); c.fill();
       }
+      if (g.naam && g.over < 2 && Math.floor(g.over * 6) % 2) continue;
       emoji("💩", X, Y, T * .92);
+      if (g.naam) {
+        c.font = `${Math.max(12, T * .55)}px Lilita, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 4; c.strokeStyle = "#0b2822"; c.fillStyle = "#f2a51f";
+        const nx = Math.max(T * 1.6, Math.min((W - 1.6) * T, X)), ny = Math.max(T * .4, Y - T * .8);
+        c.strokeText(g.naam, nx, ny); c.fillText(g.naam, nx, ny);
+      }
     }
     if (ready > 0 && !dead && !done) {
       c.font = `${T * 1.1}px Lilita, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";

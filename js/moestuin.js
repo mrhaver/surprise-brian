@@ -123,6 +123,21 @@
     }
   }
   banner("Red je sla!<small>Nog 45 seconden tot de oogst</small>", 1900);
+  function pest(naam, plek) {
+    let b = beds[plek];
+    if (done || pauze) return false;
+    if (b.kind || b.rest > 0) b = beds.find((x) => !x.kind && x.rest <= 0);
+    if (!b) return false;
+    const [img, colors] = PESTS[Math.floor(Math.random() * 3)];
+    b.kind = "pest"; b.colors = colors; b.pop.innerHTML = img; b.t = mix(1.5, 2.3);
+    b.el.classList.remove("is-foto"); b.el.classList.add("up"); o.sfx("piep"); say(b, naam);
+    return true;
+  }
+  function help() {
+    if (done || pauze || veg >= 12) return false;
+    veg++; showCrops(); o.sfx("rol");
+    return true;
+  }
   let last = performance.now(), raf = requestAnimationFrame(function loop(t) {
     raf = requestAnimationFrame(loop);
     step(Math.max(0, Math.min(.05, (t - last) / 1000))); last = t;
@@ -131,5 +146,5 @@
     if (goalText.textContent !== txt) goalText.textContent = txt;
     goalBar.style.width = (1 - time / TIME) * 100 + "%";
   });
-  return { stop: () => cancelAnimationFrame(raf), beds };
+  return { stop: () => cancelAnimationFrame(raf), beds, pest, help };
 };

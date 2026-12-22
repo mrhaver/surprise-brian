@@ -4,6 +4,7 @@ Drie mini-games, dan de cadeaus. Het gedicht staat op papier; de QR-code op de f
 
 - Slottekst aanpassen: `teksten.js`
 - Alle spellen meteen open om te testen: zet `?test` achter het adres (begint bij elke keer laden opnieuw)
+- Samen spelen: Brian tikt op "Samen spelen" en geeft de code door; anderen openen dezelfde site en doen mee als pestkop (verbinding via PeerJS)
 - Voortgang wordt per telefoon onthouden (localStorage)
 
 Online zetten: Settings → Pages → Deploy from a branch → `main` / root.
