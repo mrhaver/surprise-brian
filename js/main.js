@@ -2,17 +2,17 @@
   const app = document.getElementById("app");
   const KEY = "surprise-brian";
   const GAMES = [
-    { id: "pacman", naam: "Poep-Man", sub: "Pak alle melkflesjes", icoon: "🍼",
-      uitleg: [["🍼", "Verzamel alle melkflesjes in het doolhof."], ["💩", "Blijf uit de buurt van de poepjes. Je hebt 3 levens."],
+    { id: "pacman", naam: "Poep-Man", sub: "Pak alle melkflesjes", icoon: "🍼", doel: "Pak alle melkflesjes, dan heb je gewonnen.",
+      uitleg: [["🍼", "Rijd over een flesje om het te pakken. Bovenin zie je hoeveel er nog liggen."], ["💩", "Blijf uit de buurt van de poepjes. Je hebt 3 levens."],
         ["🧻", "Pak een rol en je kunt de poepjes even zelf opruimen."], ["👆", "Veeg over het scherm om te sturen (of gebruik de pijltjes)."]],
       win: "Alle flesjes binnen, en je handen zijn nog schoon.", verlies: "Dat werd een volle luier." },
-    { id: "moestuin", naam: "Moestuin-meppen", sub: "Red je groenten", icoon: "🥬",
-      uitleg: [["🐌", "Tik slakken, rupsen en mollen weg voordat ze je groenten pikken."], ["👶", "Niet op de baby tikken! Dat kost ook een krop."],
-        ["⏱️", "Hou het 45 seconden vol met minstens één krop sla over."]],
+    { id: "moestuin", naam: "Moestuin-meppen", sub: "Red je groenten", icoon: "🥬", doel: "Bescherm je sla 45 seconden lang, tot de oogst. Al je sla kwijt? Dan heb je verloren.",
+      uitleg: [["🐌", "Mep slakken, rupsen en mollen plat voordat ze je sla opeten."], ["👶", "Sla niet op de baby! Dat doet auw en kost je ook een krop."],
+        ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
       win: "De oogst is gered en de baby zit onder de modder.", verlies: "De slakken hebben alles op." },
-    { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲",
-      uitleg: [["🥕", "Vang alles van het recept in je pan."], ["🧦", "Ontwijk luiers, sokken en knuffels. Drie missers en het eten is mislukt."],
-        ["⏱️", "Over 50 seconden wordt de baby wakker, dan moet het klaar zijn."], ["👆", "Sleep over het scherm om de pan te bewegen (of gebruik de pijltjes)."]],
+    { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang alles van het recept binnen 50 seconden, dan heb je gewonnen.",
+      uitleg: [["🥕", "Bovenin zie je wat er nog in de pan moet."], ["🧦", "Ontwijk luiers, sokken en knuffels. Drie missers en het eten is mislukt."],
+        ["👆", "Sleep over het scherm om de pan te bewegen (of gebruik de pijltjes)."]],
       win: "Stoofpot met een flinke scheut bier. Heerlijk.", verlies: "Dit wordt frietjes halen." },
   ];
 
@@ -24,7 +24,7 @@
 
   // Geluid
   let ac;
-  const TONES = { eat: [[620, .04]], good: [[520, .07], [780, .09]], bad: [[200, .12], [130, .18]],
+  const TONES = { eat: [[620, .04]], hit: [[190, .05], [75, .11]], auw: [[760, .13], [560, .15], [420, .22]], good: [[520, .07], [780, .09]], bad: [[200, .12], [130, .18]],
     win: [[523, .11], [659, .11], [784, .11], [1047, .28]], lose: [[392, .16], [330, .16], [262, .32]] };
   function sfx(name) {
     if (S.mute) return;
@@ -101,6 +101,7 @@
     const g = GAMES[i];
     show("");
     bindStart(overlay(`<div class="big">${g.icoon}</div><h2>${g.naam}</h2>
+      <p class="doel">Doel: ${g.doel[0].toLowerCase() + g.doel.slice(1)}</p>
       <ul>${g.uitleg.map(([a, b]) => `<li><i>${a}</i><span>${b}</span></li>`).join("")}</ul>
       <button class="btn" data-go>Start</button>${helpBtn(g)}<button class="link" data-back>Terug</button>`), i);
   }
@@ -110,7 +111,7 @@
     const $ = show(`<section class="game"><div class="hud"><span></span><span></span></div><div class="stage"></div></section>`);
     const [l, r] = app.querySelectorAll(".hud span");
     let over = false;
-    const end = (won) => {
+    const end = (won, reden) => {
       if (over) return;
       over = true;
       sfx(won ? "win" : "lose");
@@ -124,13 +125,13 @@
             <button class="btn">${i === 2 && S.won === 3 ? "Naar de cadeaus" : "Verder"}</button>`);
           o.querySelector(".btn").onclick = i === 2 && S.won === 3 ? finale : map;
         } else {
-          bindStart(overlay(`<div class="big">🙈</div><h2>Mislukt!</h2><p>${g.verlies}</p>
+          bindStart(overlay(`<div class="big">${reden?.icoon || "🙈"}</div><h2>Mislukt!</h2><p>${reden?.tekst || g.verlies}</p>
             <button class="btn" data-go>Nog een keer</button>${helpBtn(g)}<button class="link" data-back>Terug</button>`), i);
         }
-      }, 700);
+      }, g.id === "moestuin" ? 1500 : 900);
     };
     running = window.current = window.SPELLEN[g.id]($(".stage"), {
-      easy, sfx, win: () => end(true), lose: () => end(false),
+      easy, sfx, win: () => end(true), lose: (reden) => end(false, reden),
       hud: (a, b) => { if (l.textContent !== a) l.textContent = a; if (r.textContent !== b) r.textContent = b; },
     });
   }

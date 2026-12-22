@@ -3,11 +3,15 @@
     <circle cx="33" cy="42" r="5" fill="#120c0b"/><circle cx="67" cy="42" r="5" fill="#120c0b"/><ellipse cx="50" cy="55" rx="11" ry="8" fill="#f08fa0"/>
     <path d="M44 66H56V77H44Z" fill="#fff"/><path d="M50 66V77" stroke="#5b4a48" stroke-width="2"/>
     <path d="M4 88Q10 72 24 80L28 96H4ZM96 88Q90 72 76 80L72 96H96Z" fill="#f08fa0"/></svg>`;
-  const PESTS = ["🐌", "🐛", MOL];
-  const TIME = 45, BABY = o.easy ? .12 : .24;
-  stage.innerHTML = `<div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
+  const HAMER = `<svg viewBox="0 0 120 120"><path d="M52 50H66V116Q59 122 52 116Z" fill="#c98b4a"/><rect x="14" y="12" width="90" height="46" rx="9" fill="#8a5a2b"/>
+    <path d="M14 21Q14 12 23 12H30V58H23Q14 58 14 49ZM88 12H95Q104 12 104 21V49Q104 58 95 58H88Z" fill="#c2452d"/></svg>`;
+  // Plaatje en de kleuren van de brokstukken
+  const PESTS = [["🐌", ["#a5673f", "#7b4526", "#e8c79a"]], ["🐛", ["#8bc34a", "#5d9732", "#d4ec8e"]], [MOL, ["#5b4a48", "#7d6866", "#f08fa0"]]];
+  const RUSTIG = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const TIME = 45, BABY = o.easy ? .15 : .28;
+  stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
   const beds = [...stage.querySelectorAll(".bed")].map((el) => ({ el, pop: el.querySelector(".pop"), say: el.querySelector(".say"), kind: null, t: 0, rest: 0 }));
-  let time = TIME, veg = o.easy ? 9 : 6, next = .8, done = false;
+  let time = TIME, veg = o.easy ? 9 : 6, next = 1.9, done = false;
 
   // De overgebleven kroppen staan zichtbaar tussen de molshopen.
   const crops = [...stage.querySelectorAll(".crop")].map((el, i) => [el, (i * 5) % 12]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
@@ -15,33 +19,77 @@
   showCrops();
 
   function say(b, txt) { b.say.textContent = txt; b.say.classList.remove("on"); void b.say.offsetWidth; b.say.classList.add("on"); }
-  function lose(b, txt) {
-    veg--; showCrops(); o.sfx("bad"); say(b, txt);
-    if (veg <= 0) { done = true; o.lose(); }
+  const field = stage.querySelector(".beds");
+  const goalText = stage.querySelector(".goal b"), goalBar = stage.querySelector(".goal i");
+  function banner(txt, ms) {
+    const el = fx("banner", "", field.offsetWidth / 2, field.offsetHeight * .42, [{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-50%)", opacity: 1, offset: .12 },
+      { transform: "translate(-50%,-50%)", opacity: 1, offset: .85 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 }], ms);
+    el.innerHTML = txt;
+  }
+  function fx(cls, html, x, y, frames, ms) {
+    const el = document.createElement("div");
+    el.className = cls; el.innerHTML = html;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    field.append(el);
+    el.animate(frames, { duration: ms, easing: "ease-out", fill: "both" }).onfinish = () => el.remove();
+    return el;
+  }
+  function hammer(e) {
+    const r = field.getBoundingClientRect();
+    fx("hammer", HAMER, e.clientX - r.left, e.clientY - r.top, [
+      { transform: "rotate(75deg)", opacity: 1 }, { transform: "rotate(-12deg)", opacity: 1, offset: .25 },
+      { transform: "rotate(-4deg)", opacity: 1, offset: .6 }, { transform: "rotate(25deg)", opacity: 0 }], 320);
+  }
+  const mid = (b) => [b.el.offsetLeft + b.el.offsetWidth / 2, b.el.offsetTop + b.el.offsetHeight * .55];
+  function smash(b) {
+    const [x, y] = mid(b);
+    fx("boem", "💥", x, y, [{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.25)", opacity: 1, offset: .4 }, { transform: "translate(-50%,-50%) scale(1.4)", opacity: 0 }], 380);
+    if (RUSTIG) return;
+    for (let i = 0; i < 12; i++) {
+      const a = Math.PI * (1.05 + .9 * Math.random()), d = 40 + Math.random() * 60, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+      const s = fx("shard", "", x, y, [{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(200deg)`, opacity: 1, offset: .5 },
+        { transform: `translate(${dx * 1.5}px,${dy + 80}px) rotate(500deg)`, opacity: 0 }], 650);
+      s.style.background = b.colors[i % 3];
+      s.style.width = s.style.height = 7 + Math.random() * 10 + "px";
+    }
+  }
+  function lose(b, txt, reden) {
+    veg--; showCrops(); say(b, txt);
+    const x = mid(b)[0], y = b.el.offsetTop + b.el.offsetHeight * .86;
+    fx("minus", "−1 🥬", x, y, [{ transform: "translate(-50%,-30%) scale(.5)", opacity: 1 }, { transform: "translate(-50%,-60%) scale(1.15)", opacity: 1, offset: .2 },
+      { transform: "translate(-50%,-80%) scale(1)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-130%)", opacity: 0 }], 1000);
+    field.animate([{ boxShadow: "inset 0 0 0 14px #e2351d" }, { boxShadow: "inset 0 0 0 14px #e2351d00" }], 450);
+    if (veg <= 0) { done = true; o.lose(reden); }
   }
   function hide(b, cls) {
-    b.kind = null; b.rest = .35;
+    b.kind = null; b.rest = cls === "auw" ? 1 : .5;
     b.el.classList.remove("up");
-    if (cls) { b.el.classList.add(cls); setTimeout(() => b.el.classList.remove(cls), 150); }
+    if (cls) { b.el.classList.add(cls); setTimeout(() => b.el.classList.remove(cls), cls === "auw" ? 850 : 360); }
   }
   beds.forEach((b) => (b.el.onpointerdown = (e) => {
     e.preventDefault();
-    if (done || !b.kind) return;
+    if (done) return;
+    hammer(e);
+    if (!b.kind) return;
     const k = b.kind;
-    hide(b, "hit");
-    if (k === "baby") lose(b, "Au! 😭"); else { o.sfx("good"); say(b, ["Mep!", "Raak!", "Weg jij!"][Math.floor(Math.random() * 3)]); }
+    hide(b, k === "baby" ? "auw" : "hit");
+    navigator.vibrate?.(k === "baby" ? [60, 50, 120] : 35);
+    if (k === "baby") {
+      b.pop.innerHTML = "😭"; o.sfx("auw");
+      lose(b, "AUW!", { icoon: "😭", tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
+    } else { smash(b); o.sfx("hit"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
   }));
 
   function step(dt) {
     if (done) return;
     time -= dt;
-    if (time <= 0) { done = true; time = 0; beds.forEach((b) => b.kind && hide(b)); o.win(); return; }
+    if (time <= 0) { done = true; time = 0; beds.forEach((b) => b.kind && hide(b)); banner("OOGST!<small>Je sla is gered</small>", 2500); o.win(); return; }
     const f = 1 - time / TIME; // 0 aan het begin, 1 aan het eind
     for (const b of beds) {
       if (b.rest > 0) b.rest -= dt;
       if (b.kind && (b.t -= dt) <= 0) {
         const k = b.kind; hide(b);
-        if (k === "pest") { lose(b, "Hap! 🥬"); if (done) return; }
+        if (k === "pest") { o.sfx("bad"); lose(b, "HAP!", { icoon: "🐌", tekst: "De slakken hebben alles op." }); if (done) return; }
       }
     }
     if ((next -= dt) <= 0) {
@@ -50,15 +98,21 @@
       if (!open.length) return;
       const b = open[Math.floor(Math.random() * open.length)];
       b.kind = Math.random() < BABY ? "baby" : "pest";
-      b.pop.innerHTML = b.kind === "baby" ? "👶" : PESTS[Math.floor(Math.random() * 3)];
+      const [img, colors] = PESTS[Math.floor(Math.random() * 3)];
+      b.colors = colors;
+      b.pop.innerHTML = b.kind === "baby" ? "👶" : img;
       b.t = (o.easy ? 2.1 : 1.55) - f * (o.easy ? .5 : .65);
       b.el.classList.add("up");
     }
   }
+  banner("Red je sla!<small>Nog 45 seconden tot de oogst</small>", 1900);
   let last = performance.now(), raf = requestAnimationFrame(function loop(t) {
     raf = requestAnimationFrame(loop);
     step(Math.max(0, Math.min(.05, (t - last) / 1000))); last = t;
-    o.hud(`🥬 ${veg}`, `⏱️ ${Math.ceil(time)}`);
+    o.hud(`🥬 nog ${veg}`, "");
+    const sec = Math.ceil(time), txt = sec > 10 ? `Nog ${sec} sec tot de oogst` : sec > 0 ? `Bijna oogsten! Nog ${sec}` : "Oogst!";
+    if (goalText.textContent !== txt) goalText.textContent = txt;
+    goalBar.style.width = (1 - time / TIME) * 100 + "%";
   });
   return { stop: () => cancelAnimationFrame(raf), beds };
 };
