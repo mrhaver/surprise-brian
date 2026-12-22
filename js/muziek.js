@@ -9,46 +9,57 @@ window.MUZIEK = (() => {
   const SOLO0 = 5 * 16, SLOT0 = SOLO0 + 8, BARS = SLOT0 + 16;
   // Plek van maat n: [solo?, maat binnen het couplet (0-7 grappen, 8-15 refrein), couplet]
   const plaats = (n) => n < SOLO0 ? [false, n % 16, Math.floor(n / 16)] : n < SLOT0 ? [true, n - SOLO0, 5] : [false, n - SLOT0, 5];
-  // Zang uit geluid/zang.mp3: [begin, duur, aanloop vóór de eerste tel, tekst]
+  // Zang uit geluid/zang.mp3: [maat, begin, duur, aanloop vóór de eerste tel (negatief: erna), tekst]
   const ZANG = [
-    [0.0, 1.498, 0.17, "Doe maar gewoon,"],
-    [1.698, 2.591, 0.31, "die luier maakt zichzelf niet schoon!"],
-    [4.489, 2.212, 0.06, "Nee, vergeet het maar,"],
-    [6.901, 3.428, 0.33, "slapen is echt zóóó vorig jaar!"],
-    [10.529, 2.401, 0.16, "Hee, ik zie poep overal,"],
-    [13.13, 2.451, 0.11, "had ik maar een overall!"],
-    [15.781, 2.082, 0.49, "Een pakje onder de boom,"],
-    [18.063, 2.167, 0.36, "het ruikt niet naar slagroom!"],
-    [20.43, 2.317, 0.1, "Kling klokje, klingeling,"],
-    [22.947, 3.171, 0.2, "wat is dat voor een bruin, warm ding?"],
-    [26.318, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
-    [28.584, 1.973, 0.19, "Nee, de luier is kapot!"],
-    [30.757, 3.406, 0.35, "Stille nacht, heilige nacht?"],
-    [34.363, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
-    [38.014, 1.46, 0.06, "Eerst een luiertje,"],
-    [39.674, 1.584, 0.37, "en dan pas een biertje!"],
-    [41.458, 2.033, 0.17, "Vroeger ging ik laat naar bed,"],
-    [43.691, 3.878, 0.13, "nu heeft de baby de wekker gezet!"],
-    [47.769, 2.592, 0.14, "Game over, zei de baby blij,"],
-    [50.561, 3.623, 0.297, "en spuugde alles over mij-ie-ei!"],
-    [54.384, 1.637, 0.2, "Bibi, was jij dat?"],
-    [56.221, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
-    [58.964, 3.39, 0.105, "Rudolf heeft een rode neus,"],
-    [62.554, 2.704, 0.09, "ja, van die luierlucht, echt heus!"],
-    [65.458, 2.632, 0.277, "Dit is de luierblues,"],
-    [68.29, 2.579, 0.277, "de kerst- en luierblues,"],
-    [71.069, 2.53, 0.287, "er zit poep op mijn kerstbloes!"],
-    [73.799, 4.027, 0.277, "Het is maar goed dat er een lied bestaat,"],
-    [78.026, 3.375, 0.277, "dat over kerstluiers gaat!"]];
+    [0, 0.0, 1.1, 0.14, "Doe maar gewoon,"],
+    [2, 1.3, 2.63, 0.3, "die luier maakt zichzelf niet schoon!"],
+    [4, 4.13, 2.11, 0.12, "Nee, vergeet het maar,"],
+    [6, 6.44, 2.93, 0.27, "slapen was echt zóóó vorig jaar!"],
+    [8, 9.57, 2.68, 0.28, "Dit is de luierblues,"],
+    [10, 12.45, 2.31, 0.33, "de kerst- en luierblues,"],
+    [12, 14.96, 2.93, 0.1, "hé, er zit poep op mijn kerstblouse!"],
+    [16, 18.09, 2.12, -0.26, "Hee, ik zie poep overal,"],
+    [18, 20.41, 2.11, -0.01, "had ik maar een overall!"],
+    [20, 22.72, 2.12, 0.29, "Een pakje onder de boom,"],
+    [22, 25.04, 2.29, 0.39, "het ruikt niet naar slagroom!"],
+    [24, 27.53, 2.82, 0.37, "Dit is de luierblues,"],
+    [26, 30.55, 2.38, 0.38, "de kerst- en luierblues,"],
+    [28, 33.13, 2.86, 0.09, "hé, er zit poep op mijn kerstblouse!"],
+    [32, 36.19, 2.04, -0.22, "Kling klokje, klingeling,"],
+    [34, 38.43, 2.61, 0.22, "wat is dat voor een bruin, warm ding?"],
+    [36, 41.24, 2.23, 0.2, "Ha, ruik ik stoofpot?"],
+    [38, 43.67, 2.18, 0.21, "Nee, de luier is kapot!"],
+    [40, 46.05, 2.65, 0.3, "Dit is de luierblues,"],
+    [42, 48.9, 2.16, 0.3, "de kerst- en luierblues,"],
+    [44, 51.26, 2.93, 0.13, "hé, er zit poep op mijn kerstblouse!"],
+    [48, 54.39, 3.02, 0.2, "Stille nacht, heilige nacht?"],
+    [50, 57.61, 3.28, 0.27, "één scheetje van Manouk en iedereen lacht!"],
+    [52, 61.09, 1.3, -0.02, "Eerst een luiertje,"],
+    [54, 62.59, 1.6, 0.26, "en dan pas een biertje!"],
+    [56, 64.39, 2.64, 0.3, "Dit is de luierblues,"],
+    [58, 67.23, 2.52, 0.33, "de kerst- en luierblues,"],
+    [60, 69.95, 2.77, 0.1, "hé, er zit poep op mijn kerstblouse!"],
+    [64, 72.92, 2.08, -0.31, "Vroeger ging ik laat naar bed,"],
+    [66, 75.2, 2.46, 0.09, "nu heeft de baby de wekker gezet!"],
+    [68, 77.86, 2.8, -0.04, "Game over, zei de baby blij,"],
+    [69, 80.86, 3.46, -1.689, "en spuugde alles over mij-ie-ei!"],
+    [72, 84.52, 2.75, 0.32, "Dit is de luierblues,"],
+    [74, 87.47, 2.16, 0.35, "de kerst- en luierblues,"],
+    [76, 89.83, 2.82, 0.09, "hé, er zit poep op mijn kerstblouse!"],
+    [88, 92.85, 1.81, -0.46, "Bibi, was jij dat?"],
+    [90, 94.86, 2.53, 0.25, "Of komt het uit iemand anders z'n gat?"],
+    [92, 97.59, 2.83, 0.13, "Rudolf heeft een rode neus,"],
+    [94, 100.62, 3.1, 0.18, "ja, van die luierlucht, echt heus!"],
+    [96, 103.92, 2.65, 0.3, "Dit is de luierblues,"],
+    [98, 106.77, 2.16, 0.3, "de kerst- en luierblues,"],
+    [100, 109.13, 4.027, 0.277, "het is maar goed dat er een lied bestaat,"],
+    [102, 113.357, 3.375, 0.277, "dat over kerstluiers gaat!"]];
   const REGELS = {};
-  for (let c = 0; c < 6; c++) {
-    const b = c < 5 ? c * 16 : SLOT0;
-    [0, 2, 4, 6].forEach((m, i) => { const [eerst, nu] = [ZANG[c * 4 + i - 1], ZANG[c * 4 + i]]; REGELS[b + m] = { stem: nu, tekst: i % 2 ? eerst[3] + " " + nu[3] : nu[3] }; });
-    [8, 10, 12].forEach((m, i) => (REGELS[b + m] = { stem: ZANG[24 + i], tekst: ZANG[24 + i][3] }));
-  }
-  // Het laatste refrein eindigt met de slotzin in plaats van de kerstbloes
-  REGELS[SLOT0 + 12] = { stem: ZANG[27], tekst: ZANG[27][3] };
-  REGELS[SLOT0 + 14] = { stem: ZANG[28], tekst: ZANG[27][3] + " " + ZANG[28][3] };
+  ZANG.forEach(([n, begin, duur, aanloop, tekst], i) => {
+    // De tweede helft van een grap (en van de slotzin) komt achter de eerste helft in beeld
+    const eerst = ZANG[i - 1]?.[4], samen = eerst?.endsWith(",") && !/luierblues/.test(eerst) || /[?]$/.test(eerst) && /^(één|Of|wat|Nee)/.test(tekst);
+    REGELS[n] = { stem: [begin, duur, aanloop], tekst: samen ? eerst + " " + tekst : tekst };
+  });
   REGELS[SOLO0] = { tekst: "(jingelbelletjes-solo)" };
   // Mondharmonica: [tel, noot, lengte in tellen]
   // Kerstliedjes in shuffle: Jingle Bells en Deck the Halls (beide rechtenvrij)
@@ -157,7 +168,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=096b21").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=444900").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
@@ -203,7 +214,7 @@ window.MUZIEK = (() => {
         }
         for (let t; (t = N * MAAT - d) < c.currentTime + 1.2; N++) {
           const n = N % BARS;
-          if (REGELS[n]) straks.push([t, REGELS[n].tekst]);
+          if (REGELS[n]) straks.push([t - (REGELS[n].stem?.[2] || 0), REGELS[n].tekst]);
           me.m.bar(n, t, N); me.laatste = [N * MAAT, t];
         }
         while (straks.length && straks[0][0] <= hoorbaar(c) + .05) toon(straks.shift()[1]);
