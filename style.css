@@ -21,12 +21,6 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 .bottle .label-t{font:400 21px Lilita,sans-serif;fill:var(--red)}
 .bottle .liquid{transform:translateY(calc((1 - var(--vol,0))*312px));transition:transform 1.4s cubic-bezier(.3,1.3,.5,1)}
 
-.poem{background:var(--foam);color:var(--ink);border-radius:6px;margin-top:32px;padding:26px 16px;font-size:clamp(.88rem,4vw,1.05rem);line-height:1.45;box-shadow:0 0 0 6px var(--foam),0 0 0 8px var(--red)}
-.poem h2{color:var(--red);margin-bottom:16px}
-.poem p+p{margin-top:18px}
-.poem p span{display:block;padding-left:1.2em;text-indent:-1.2em;text-wrap:pretty}
-.poem p span+span{margin-top:3px}
-.poem-end{align-self:center}
 
 .map{flex-direction:row;align-items:center;gap:18px}
 .map .bottle{flex:none;height:min(66dvh,420px);max-width:38vw}

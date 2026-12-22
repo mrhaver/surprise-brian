@@ -1,8 +1,8 @@
 # Surprise voor Brian
 
-Gedicht, dan drie mini-games, dan de cadeaus. Een gewone statische website, zonder build of installatie.
+Drie mini-games, dan de cadeaus. Het gedicht staat op papier; de QR-code op de fles leidt naar deze site. Een gewone statische website, zonder build of installatie.
 
-- Gedicht en slottekst aanpassen: `gedicht.js`
+- Slottekst aanpassen: `teksten.js`
 - Alle spellen meteen open om te testen: zet `?test` achter het adres
 - Voortgang wordt per telefoon onthouden (localStorage)
 

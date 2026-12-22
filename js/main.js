@@ -63,23 +63,9 @@
 
   function start() {
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
-      <p>Handen af van die cadeautjes. Eerst even lezen, dan spelen, dan pas uitpakken.</p>
-      <button class="btn">Lees het gedicht</button></section>`);
+      <p>Handen af van die cadeautjes. Win eerst drie spellen, dan mag je uitpakken.</p>
+      <button class="btn">Begin</button></section>`);
     bottle($("section"), 0);
-    $(".btn").onclick = () => { sfx("good"); poem(); };
-  }
-
-  function poem() {
-    const $ = show(`<section class="screen"><article class="poem"><h2>Lieve Brian,</h2></article>
-      <button class="btn poem-end">Naar de spellen</button></section>`);
-    for (const c of window.GEDICHT.trim().split(/\n\s*\n/)) {
-      const p = document.createElement("p");
-      for (const regel of c.split("\n")) {
-        const s = document.createElement("span");
-        s.textContent = regel; p.append(s);
-      }
-      $(".poem").append(p);
-    }
     $(".btn").onclick = () => { sfx("good"); map(); };
   }
 
@@ -89,11 +75,9 @@
       <h2>${left === 0 ? "De fles is vol!" : left === 3 ? "Vul de fles" : `Nog ${left} te gaan`}</h2>
       ${GAMES.map((g, i) => `<button class="level ${i < S.won ? "done" : ""}" data-i="${i}" ${i > S.won && !test ? "disabled" : ""}>
         <b>${i + 1}. ${g.naam}</b><span>${i < S.won ? "Gehaald ✓" : i > S.won && !test ? "🔒 Nog op slot" : g.sub}</span></button>`).join("")}
-      ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}
-      <button class="link" id="again">Gedicht nog eens lezen</button></div></section>`);
+      ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}</div></section>`);
     bottle($("section"), S.won / 3);
     app.querySelectorAll(".level").forEach((b) => (b.onclick = () => intro(+b.dataset.i)));
-    $("#again").onclick = poem;
     if (left === 0) $("#fin").onclick = finale;
   }
 
