@@ -84,7 +84,7 @@
   function start() {
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
       <p>Handen af van die cadeautjes. Win eerst drie spellen, dan mag je uitpakken.</p>
-      <button class="btn">Begin</button><button class="link" id="mee">Ik ben Brian niet, ik doe mee als pestkop</button></section>`);
+      <button class="btn">Ik ben Brian, begin!</button><button class="btn alt" id="mee">👥 Meedoen met code</button></section>`);
     menu = true;
     bottle($("section"), 0);
     $(".btn").onclick = () => { sfx("klik"); map(); };
@@ -123,7 +123,9 @@
   const wie = () => { const n = SAMEN.host.namen(); return n.length ? n.join(", ") : "Nog niemand"; };
   function samenTekst() {
     const k = document.getElementById("samen"), l = document.getElementById("wie");
-    if (k) k.textContent = SAMEN.host.actief ? `👥 Code ${SAMEN.host.code} · ${SAMEN.host.namen().length} ${SAMEN.host.namen().length === 1 ? "doet" : "doen"} mee` : "👥 Samen spelen";
+    if (k) k.textContent = SAMEN.host.actief ? `👥 Code ${SAMEN.host.code} · ${SAMEN.host.namen().length} ${SAMEN.host.namen().length === 1 ? "doet" : "doen"} mee` : "👥 Samen spel starten";
+    const mee = document.getElementById("mee");
+    if (mee && k) mee.hidden = SAMEN.host.actief; // wie zelf gastheer is, hoeft niet mee te doen
     if (l) l.textContent = wie();
   }
   async function samen() {
@@ -131,8 +133,8 @@
     let o = overlay(`<div class="big">📡</div><h2>Even verbinden…</h2>`);
     try {
       S.code = await SAMEN.host.open(S.code, samenCb); save();
-      o.querySelector(".card").innerHTML = `<h2>Samen spelen</h2>
-        <p>Laat de anderen de QR-code op de fles scannen, op "ik doe mee als pestkop" tikken en deze code invullen:</p>
+      o.querySelector(".card").innerHTML = `<h2>Samen spel gestart!</h2>
+        <p>Laat de anderen de QR-code op de fles scannen, op "Meedoen met code" tikken en dit invullen:</p>
         <p class="code">${SAMEN.host.code}</p><p><b>Wie doen er mee?</b><br><span id="wie"></span></p>
         <button class="btn">Klaar</button><button class="link">Stoppen met samen spelen</button>`;
       o.querySelector(".link").onclick = () => { SAMEN.host.sluit(); S.code = ""; save(); o.remove(); samenTekst(); };
@@ -149,13 +151,13 @@
       <h2>${left === 0 ? "De fles is vol!" : left === 3 ? "Vul de fles" : `Nog ${left} te gaan`}</h2>
       ${GAMES.map((g, i) => `<button class="level ${i < S.won ? "done" : ""}" data-i="${i}" ${i > S.won && !test ? "disabled" : ""}>
         <b>${i + 1}. ${g.naam}</b><span>${i < S.won ? "Gehaald ✓" : i > S.won && !test ? "🔒 Nog op slot" : g.sub}</span></button>`).join("")}
-      ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}<button class="link" id="samen"></button></div></section>`);
+      ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}<button class="btn klein" id="samen"></button><button class="btn klein alt" id="mee">Meedoen met code</button></div></section>`);
     menu = true;
     $("section").insertAdjacentHTML("afterend", `<p class="lied" aria-live="off"></p>`);
     bottle($("section"), S.won / 3);
     app.querySelectorAll(".level").forEach((b) => (b.onclick = () => intro(+b.dataset.i)));
     if (left === 0) $("#fin").onclick = finale;
-    $("#samen").onclick = samen; samenTekst();
+    $("#samen").onclick = samen; $("#mee").onclick = meedoen; samenTekst();
   }
 
   function overlay(html) {

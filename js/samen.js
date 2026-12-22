@@ -89,7 +89,7 @@ window.SAMEN = (() => {
 
     function formulier(fout) {
       stop(); dicht = false; nu = null;
-      scherm(`<div class="big">😈</div><h1>Doe mee!</h1><p>Pest Brian tijdens het spelen, of help een handje. De code staat op Brians scherm bij "Samen spelen".</p>
+      scherm(`<div class="big">😈</div><h1>Doe mee!</h1><p>Pest Brian tijdens het spelen, of help een handje. Brian start een samen spel en krijgt dan een code. Vul die hier in.</p>
         <form><label>Jouw naam<input name="naam" maxlength="12" autocomplete="off" required></label>
         <label>Code<input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
         <p class="fout" role="alert"></p><button class="btn">Meedoen</button></form><button class="link" type="button">Terug</button>`);

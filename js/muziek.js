@@ -1,29 +1,49 @@
-// De Luierblues: eigen 12-maats blues voor het hoofdmenu, live gespeeld door de browser.
+// De Luierblues: eigen stop-time blues voor het hoofdmenu, live gespeeld door de browser.
 window.MUZIEK = (() => {
-  const BEAT = 60 / 88, BARS = 48;
+  const BEAT = 60 / 92, a = 2 / 3, z = 1 / 3;
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  // Couplet van 16 maten: acht maten stop-time met twee grappen, dan het refrein. Na vier coupletten een solo.
   const E = 40, A = 45, B = 47;
-  const CHORDS = [E, A, E, E, A, A, E, E, B, A, E, B];
-  // Mondharmonica: [maat, tel, noot, lengte in tellen]
-  const a = 2 / 3, z = 1 / 3;
-  const LICK1 = [[0, 0, 71, a], [0, a, 74, z], [0, 1, 76, 1], [0, 2, 74, a], [0, 2 + a, 71, z], [0, 3, 69, a], [0, 3 + a, 67, z], [1, 0, 64, 2.2]];
-  const LICK2 = [[0, 0, 76, 1.4], [0, 1 + a, 79, z], [0, 2, 76, a], [0, 2 + a, 74, z], [0, 3, 71, 1], [1, 0, 74, a], [1, a, 71, z], [1, 1, 69, a], [1, 1 + a, 67, z], [1, 2, 64, 1.6]];
-  const END = [[0, 0, 71, a], [0, a, 71, z], [0, 1, 74, a], [0, 1 + a, 76, z], [0, 2, 79, 1], [0, 3, 76, 1], [1, 0, 74, a], [1, a, 71, z], [1, 1, 69, 1], [1, 2, 67, a], [1, 2 + a, 69, z], [1, 3, 67, 1], [2, 0, 64, 2.4]];
-  const at = (l, bar) => l.map(([m, ...r]) => [m + bar, ...r]);
-  // Drie coupletten zang met de mondharmonica als antwoord, daarna een solo
-  const LEAD = [2, 6, 14, 18, 26, 30].flatMap((m, i) => at(i % 2 ? LICK2 : LICK1, m)).concat(at(LICK2, 36), at(LICK2, 40), at(END, 44));
-  // Zang uit geluid/zang.mp3: [begin, duur, tekst]
+  const REFREIN = [A, A, E, E, B, A, E, B];
+  const BARS = 4 * 16 + 8;
+  // Zang uit geluid/zang.mp3: [begin, duur, aanloop vóór de eerste tel, tekst]
   const ZANG = [
-    [0.0, 3.815, "Ik werd wakker vanmorgen, met poep op mijn mouw."],
-    [3.965, 3.815, "Ja, wakker vanmorgen, met poep op mijn mouw."],
-    [7.93, 3.815, "Die luier zit vol, maar ik hou toch van jou."],
-    [11.895, 3.815, "Mijn biertje staat koud, maar de fles moet eerst warm."],
-    [15.86, 4.005, "Ja, mijn biertje staat koud, maar de fles moet eerst warm."],
-    [20.015, 3.815, "Geen pils in mijn hand, maar een baby op mijn arm."],
-    [23.98, 3.815, "In mijn moestuin, daar liggen wat drolletjes klaar."],
-    [27.945, 3.815, "Ja, tussen de sla liggen drolletjes klaar."],
-    [31.91, 3.815, "De huiskatjes zeggen: wij waren niet daar!"]];
-  const REGELS = Object.fromEntries(ZANG.map((r, i) => [Math.floor(i / 3) * 12 + (i % 3) * 4, r]));
+    [0.0, 1.32, 0.16, "Doe maar gewoon,"],
+    [1.47, 2.81, 0.331, "die luier maakt zichzelf niet schoon!"],
+    [4.43, 1.875, 0.16, "Nee, vergeet het maar,"],
+    [6.455, 2.67, 0.24, "slapen was echt zo vorig jaar!"],
+    [9.275, 1.995, 0.176, "Hee, ik zie poep overal,"],
+    [11.42, 1.955, 0.128, "had ik maar een overal!"],
+    [13.525, 2.31, 0.467, "Geen pils, maar een fles,"],
+    [15.985, 1.89, 0.032, "en dat om kwart voor zes!"],
+    [18.025, 1.875, 0.16, "Wie poepte in mijn sla?"],
+    [20.05, 2.045, 0.314, "De katten kijken me na!"],
+    [22.245, 2.36, 0.144, "Ha, ruik ik stoofpot?"],
+    [24.755, 2.61, 0.16, "Nee, de luier is kapot!"],
+    [27.515, 2.02, 0.144, "Twee uur in de nacht,"],
+    [29.685, 2.59, 0.032, "één scheet en iedereen lacht!"],
+    [32.425, 1.6, 0.032, "Eerst een luiertje,"],
+    [34.175, 2.57, 0.144, "dan pas een biertje!"],
+    [36.895, 3.225, 0.265, "Ik heb de luierblues,"],
+    [40.27, 3.84, 0.048, "er zit poep op mijn bloes!"]];
+  const REGELS = {};
+  for (let c = 0; c < 4; c++) {
+    [0, 2, 4, 6].forEach((m, i) => (REGELS[c * 16 + m] = { stem: ZANG[c * 4 + i], tekst: i % 2 ? ZANG[c * 4 + i - 1][3] + " " + ZANG[c * 4 + i][3] : ZANG[c * 4 + i][3] }));
+    [8, 10].forEach((m) => (REGELS[c * 16 + m] = { stem: ZANG[16], tekst: ZANG[16][3] }));
+    REGELS[c * 16 + 12] = { stem: ZANG[17], tekst: ZANG[16][3] + " " + ZANG[17][3] };
+  }
+  REGELS[64] = { tekst: "(mondharmonicasolo)" };
+  // Mondharmonica: [tel, noot, lengte in tellen]
+  const ANTWOORD = [
+    [[0, 71, a], [a, 74, z], [1, 76, 1], [2, 74, a], [2 + a, 71, z], [3, 69, .9]],
+    [[0, 76, 1], [1, 79, a], [1 + a, 76, z], [2, 74, a], [2 + a, 76, z], [3, 71, .9]],
+    [[0, 64, a], [a, 67, z], [1, 69, a], [1 + a, 70, z], [2, 71, 1.8]],
+    [[a, 79, z], [1, 76, a], [1 + a, 74, z], [2, 71, a], [2 + a, 69, z], [3, 67, .9]]];
+  const SOLO = [
+    [[0, 76, 1.6], [1 + a, 79, z], [2, 76, a], [2 + a, 74, z], [3, 71, 1]], [[0, 74, a], [a, 71, z], [1, 69, a], [1 + a, 67, z], [2, 64, 1.8]],
+    [[0, 71, a], [a, 74, z], [1, 71, a], [1 + a, 74, z], [2, 76, 1.8]], [[0, 79, a], [a, 76, z], [1, 74, a], [1 + a, 71, z], [2, 74, 1.8]],
+    [[0, 83, 1.6], [1 + a, 81, z], [2, 79, 1], [3, 76, 1]], [[0, 81, a], [a, 79, z], [1, 76, 1], [2, 74, a], [2 + a, 71, z], [3, 69, 1]],
+    [[0, 71, a], [a, 69, z], [1, 67, a], [1 + a, 69, z], [2, 64, 1.9]], [[0, 71, a], [a, 74, z], [1, 71, 1]]];
 
   function make(c, out, stem) {
     const bus = c.createGain(); bus.connect(out);
@@ -58,36 +78,48 @@ window.MUZIEK = (() => {
     const voice = c.createGain(), echo = c.createDelay(1), wet = c.createGain();
     voice.gain.value = 1.35; echo.delayTime.value = BEAT / 3; wet.gain.value = .16;
     voice.connect(bus); voice.connect(echo).connect(wet).connect(bus);
+    const G = window.GELUID;
+    const zacht = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(bus); return g; };
+    const klap = (t, r, v = 1) => { kick(t); snare(t); bass(t, r, .3); guitar(t, [r + 12, r + 19, r + 22], .28, .13 * v); };
     // Speelt één maat
     function bar(n, t0) {
-      const T = (b) => t0 + b * BEAT, k = n % 12, r = CHORDS[k];
-      [0, 4, 7, 9].forEach((s, i) => bass(T(i), r + s, BEAT * .85));
-      for (let i = 0; i < 4; i++) {
-        const top = r + 12 + (i % 2 ? 9 : 7);
-        guitar(T(i), [r + 12, top], BEAT * .5, .085); guitar(T(i + a), [r + 12, top], BEAT * .26, .06);
-        hat(T(i), .16); hat(T(i + a), .1);
-        i % 2 ? snare(T(i)) : kick(T(i));
+      const T = (b) => t0 + b * BEAT, solo = n >= 64, k = n % 16, vers = Math.floor(n / 16);
+      if (!solo && k < 8 && k % 2 === 0) {
+        // Stop-time: één klap op de eerste tel, alleen de hihat tikt door onder de tekst
+        klap(T(0), E);
+        for (let i = 1; i < 4; i++) hat(T(i), .13);
+      } else {
+        const stop = !solo && k < 8, r = solo ? REFREIN[k] : stop ? E : REFREIN[k - 8], eind = stop ? 3 : 4;
+        [0, 4, 7, 9].slice(0, eind).forEach((s, i) => bass(T(i), r + s, BEAT * .85));
+        for (let i = 0; i < eind; i++) {
+          const top = r + 12 + (i % 2 ? 9 : 7);
+          guitar(T(i), [r + 12, top], BEAT * .5, .085); guitar(T(i + a), [r + 12, top], BEAT * .26, .06);
+          hat(T(i), .16); hat(T(i + a), .1);
+          i % 2 ? snare(T(i)) : kick(T(i));
+        }
+        // Twee klappen als opmaat naar de volgende stop
+        if (stop || k === 15 || (solo && k === 7)) { klap(T(3), stop ? E : B, .8); klap(T(3 + a), stop ? E : B, .8); }
+        const lick = solo ? SOLO[k] : stop ? ANTWOORD[(vers + (k >> 1)) % 4] : k === 9 || k === 11 || k === 13 ? ANTWOORD[(vers + k) % 4] : null;
+        lick?.forEach(([b, m, d]) => harp(T(b), m, d * BEAT * .96));
       }
-      if (k === 11) kick(T(3 + a));
-      LEAD.filter((x) => x[0] === n).forEach(([, b, m, d]) => harp(T(b), m, d * BEAT * .96));
-      // De baby antwoordt, en een luier sluit het couplet af
-      const soft = c.createGain(); soft.gain.value = .45; soft.connect(bus);
-      if (k === 11) window.GELUID.prot(c, soft, T(2));
-      if (n === 11 || n === 23) window.GELUID.auw(c, soft, T(0));
-      if (n === 34 || n === 38 || n === 42) window.GELUID.miauw(c, soft, T(n === 34 ? 2 : 0));
+      // Geluidjes na de grappen
+      if (!solo && k === 7) (vers % 2 ? G.miauw : G.auw)(c, zacht(.4), T(0));
+      if (n === 35 || n === 66) G.miauw(c, zacht(.5), T(1));
+      if (!solo && k === 15) G.prot(c, zacht(.5), T(1));
       // Stiekeme poepjes, steeds op een andere plek
-      if (k !== 11 && Math.random() < .3) {
-        const stil = c.createGain(); stil.gain.value = .4 + Math.random() * .5; stil.connect(bus);
-        window.GELUID.poepje(c, stil, T(Math.floor(Math.random() * 4) + a));
+      if (k !== 15 && Math.random() < .28) G.poepje(c, zacht(.4 + Math.random() * .5), T(Math.floor(Math.random() * 3) + a));
+      const v = REGELS[n]?.stem;
+      if (v && stem) {
+        const x = c.createBufferSource(); x.buffer = stem; x.connect(voice);
+        const t = T(0) - v[2]; // de aanloop valt vóór de eerste tel
+        x.start(Math.max(t, c.currentTime), v[0], v[1] + .1);
       }
-      const regel = REGELS[n];
-      if (regel && stem) { const v = c.createBufferSource(); v.buffer = stem; v.connect(voice); v.start(T(0), regel[0], regel[1] + .1); }
     }
     return { bus, bar };
   }
 
   let cur = null, stem = null, laden = null;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=2b70ac").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=db49c4").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (stem = b)).catch(() => {})); // zonder zang speelt de band gewoon door
   return {
     make, haal, BEAT, BARS,
@@ -98,12 +130,11 @@ window.MUZIEK = (() => {
       Promise.race([haal(c), new Promise((r) => setTimeout(r, 1500))]).then(() => {
         if (cur !== me) return;
         const m = (me.m = make(c, out, stem)); m.bus.gain.value = .55;
-        let n = 0, t = c.currentTime + .15, straks = [];
+        let n = 0, t = c.currentTime + .45, straks = [];
         const plan = () => {
           if (t < c.currentTime) t = c.currentTime + .1; // na een pauze niet inhalen
           while (t < c.currentTime + 1.2) {
-            if (REGELS[n]) straks.push([t, REGELS[n][2]]);
-            if (n === 36) straks.push([t, "(mondharmonicasolo)"]);
+            if (REGELS[n]) straks.push([t, REGELS[n].tekst]);
             m.bar(n, t); n = (n + 1) % BARS; t += BEAT * 4;
           }
           while (straks.length && straks[0][0] <= c.currentTime + .05) toon(straks.shift()[1]);
