@@ -60,7 +60,7 @@
     }
   }
   function lose(b, txt, reden) {
-    veg--; showCrops(); say(b, txt);
+    veg--; showCrops(); if (txt) say(b, txt);
     const x = mid(b)[0], y = b.el.offsetTop + b.el.offsetHeight * .86;
     fx("minus", "−1 🥬", x, y, [{ transform: "translate(-50%,-30%) scale(.5)", opacity: 1 }, { transform: "translate(-50%,-60%) scale(1.15)", opacity: 1, offset: .2 },
       { transform: "translate(-50%,-80%) scale(1)", opacity: 1, offset: .7 }, { transform: "translate(-50%,-130%)", opacity: 0 }], 1000);
@@ -85,14 +85,16 @@
       b.pop.innerHTML = "😭"; o.sfx("auw");
       lose(b, "AUW!", "baby");
     } else if (k === "foto") {
-      o.sfx("auw");
+      // De ingesproken zin in beeld, boven het vakje maar binnen het veld
+      const x = Math.max(80, Math.min(field.offsetWidth - 80, mid(b)[0])), y = b.el.offsetTop + 4;
+      fx("roep", o.jpRoep(), x, y, [{ transform: "translate(-50%,0) scale(.6)", opacity: 0 }, { transform: "translate(-50%,0)", opacity: 1, offset: .08 }, { transform: "translate(-50%,0)", opacity: 1, offset: .85 }, { transform: "translate(-50%,-10px)", opacity: 0 }], 2300);
       if (o.eersteKeerJP()) { // eerste klap: waarschuwing, nog geen krop kwijt
-        say(b, "Niet J.P.!"); pauze = true;
+        pauze = true;
         setTimeout(() => o.melding(`${KERST.JP}<h2>Ho, stop!</h2>
-          <p>Dit moet je echt niet doen! Jullie zijn een team vanaf nu.</p><p>De volgende klap kost je een krop sla.</p>`, "Oké, wij zijn een team", () => (pauze = false)), 550);
+          <p>Dit moet je echt niet doen! Jullie zijn een team vanaf nu.</p><p>De volgende klap kost je een krop sla.</p>`, "Oké, wij zijn een team", () => (pauze = false)), 1300);
         return;
       }
-      lose(b, "Niet J.P.!", "jp");
+      lose(b, "", "jp");
     } else { smash(b); o.sfx("mep"); o.sfx("bel"); say(b, ["BAM!", "KRAK!", "SPLET!", "HO HO HO!", "KLING!"][Math.floor(Math.random() * 5)]); }
   }));
 

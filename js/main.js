@@ -24,9 +24,29 @@
 
   // Geluid
   let ac, out, hoofd, menu = false; // menu: hoort er nu muziek te klinken?
+  // Wat J.P. roept na een klap, om de beurt: [begin, duur, tekst] uit geluid/jp.mp3
+  const ROEP = [[0.0, 1.41, "Stoute piñata!"], [1.66, 2.1, "Au! Wij waren toch een team?"], [4.01, 1.96, "Hé, ik ben geen piñata!"], [6.22, 2.24, "Nog één keer en ik pak de gewichten!"]];
+  let roepBuf = null, haalt = false, klappen = 0;
+  function haalRoep() {
+    if (haalt || roepBuf) return;
+    haalt = true;
+    fetch("geluid/jp.mp3?v=aaabbc").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b))
+      .then((b) => (roepBuf = b)).catch(() => {}).finally(() => (haalt = false));
+  }
+  let bron = null;
+  function jpRoep() {
+    const [begin, duur, tekst] = ROEP[klappen++ % ROEP.length];
+    if (!roepBuf) sfx("auw"); // nog niet geladen
+    else if (klinkt() && !S.mute) {
+      try { bron?.stop(); } catch {}
+      bron = ac.createBufferSource(); bron.buffer = roepBuf; bron.connect(out); bron.start(0, begin, duur);
+    }
+    return tekst;
+  }
   let stuk = false, aanVoorTik = false;
   const klinkt = () => ac?.state === "running";
   function music() {
+    if (klinkt()) haalRoep();
     if (menu && klinkt()) MUZIEK.start(ac, out, toon); else MUZIEK.stop();
     showMute(); toon();
   }
@@ -251,7 +271,7 @@
     sfx("start");
     speelt = g; SAMEN.host.spel(g.id);
     running = window.current = window.SPELLEN[g.id]($(".stage"), {
-      hulp: hulp(g), sfx,
+      hulp: hulp(g), sfx, jpRoep,
       eersteKeerJP: () => { if (S.jp) return false; S.jp = true; save(); return true; },
       melding: (html, knop, verder) => {
         const m = overlay(`${html}<button class="btn">${knop}</button>`);

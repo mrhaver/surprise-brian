@@ -99,6 +99,7 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 .minus{z-index:7;white-space:nowrap;font:400 2.3rem Lilita,sans-serif;color:#fff;-webkit-text-stroke:7px #c2301a;paint-order:stroke fill}
 .say{position:absolute;z-index:3;top:6%;left:0;right:0;text-align:center;font:400 1.5rem Lilita,sans-serif;color:#fff;-webkit-text-stroke:5px #7a1a1f;paint-order:stroke fill;opacity:0;pointer-events:none}
 .say.on{animation:say .7s ease-out}
+.roep{position:absolute;z-index:9;pointer-events:none;width:150px;text-align:center;font:400 1.3rem/1.1 Lilita,sans-serif;color:#fff;-webkit-text-stroke:5px #7a1a1f;paint-order:stroke fill}
 @keyframes say{0%{opacity:1;transform:translateY(12px)}70%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
 
 .screen>*{position:relative;z-index:1}
