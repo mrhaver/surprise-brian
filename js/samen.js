@@ -156,7 +156,7 @@ window.SAMEN = (() => {
         else if (nu) wacht("Even pauze", "Wacht tot Brian weer een spel start.");
       } else if (m.t === "uitslag") {
         sfx(m.won ? "win" : "lose");
-        wacht(m.klaar ? "Brian heeft alles gehaald!" : m.won ? "Brian heeft gewonnen!" : "Brian heeft verloren!", m.klaar ? "Tijd voor de cadeaus." : m.won ? "De volgende keer harder pesten." : "Goed gepest! Wacht op de volgende poging.");
+        wacht(m.klaar ? "Brian heeft alles gehaald!" : m.won ? "Verdorie, Brian wint!" : "Hoppa, Brian ligt eruit!", m.klaar ? "Tijd voor de cadeaus. Doe alsof je hem de hele tijd hielp." : m.won ? "De volgende keer harder pesten." : "Goed gepest! Kijk onschuldig en wacht op de volgende poging.");
       } else if (m.t === "ok" && nu) {
         sfx(m.wat === "help" ? "rol" : "prot"); navigator.vibrate?.(30);
         $(".melding").textContent = m.wat === "help" ? "Wat lief van je!" : ["Hihi, raak!", "Arme Brian…", "Goed bezig!"][Math.floor(Math.random() * 3)];

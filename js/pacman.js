@@ -124,7 +124,7 @@
         else if (g.scared) { Object.assign(g, mk(PEN), { scared: false, wait: 3 }); o.sfx("veeg"); }
         else {
           lives--; o.sfx("prot");
-          if (!lives) { done = true; o.lose(); } else { dead = true; ready = 1; }
+          if (!lives) { done = true; o.lose("poep"); } else { dead = true; ready = 1; }
           break;
         }
       }

@@ -83,7 +83,7 @@
     navigator.vibrate?.(lief ? [60, 50, 120] : 35);
     if (k === "baby") {
       b.pop.innerHTML = "😭"; o.sfx("auw");
-      lose(b, "AUW!", { tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
+      lose(b, "AUW!", "baby");
     } else if (k === "foto") {
       o.sfx("auw");
       if (o.eersteKeerJP()) { // eerste klap: waarschuwing, nog geen krop kwijt
@@ -92,7 +92,7 @@
           <p>Dit moet je echt niet doen! Jullie zijn een team vanaf nu.</p><p>De volgende klap kost je een krop sla.</p>`, "Oké, wij zijn een team", () => (pauze = false)), 550);
         return;
       }
-      lose(b, "Niet J.P.!", { tekst: "J.P. mag je niet slaan! Die gewichtjes zijn er niet voor niks." });
+      lose(b, "Niet J.P.!", "jp");
     } else { smash(b); o.sfx("mep"); o.sfx("bel"); say(b, ["BAM!", "KRAK!", "SPLET!", "HO HO HO!", "KLING!"][Math.floor(Math.random() * 5)]); }
   }));
 
@@ -107,7 +107,7 @@
       if (b.rest > 0) b.rest -= dt;
       if (b.kind && (b.t -= dt) <= 0) {
         const k = b.kind; hide(b);
-        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", { tekst: "De slakken hebben je kerstsalade op." }); if (done) return; }
+        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", "slakken"); if (done) return; }
       }
     }
     if ((next -= dt) <= 0) {

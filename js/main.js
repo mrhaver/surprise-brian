@@ -4,18 +4,15 @@
   const GAMES = [
     { id: "pacman", naam: "Poep-Man", sub: "Pak alle melkflesjes", icoon: "🍼", doel: "Pak alle melkflesjes, dan heb je gewonnen.",
       uitleg: [["🍼", "Rijd over een flesje om het te pakken. Bovenin zie je hoeveel er nog liggen."], ["💩", "Blijf uit de buurt van de poepjes. Je hebt 3 levens."],
-        ["🧻", "Pak een rol en je kunt de poepjes even zelf opruimen."], ["👆", "Veeg over het scherm om te sturen (of gebruik de pijltjes)."]],
-      win: "Alle flesjes binnen, en je handen zijn nog schoon.", verlies: "Dat werd een volle luier." },
+        ["🧻", "Pak een rol en je kunt de poepjes even zelf opruimen."], ["👆", "Veeg over het scherm om te sturen (of gebruik de pijltjes)."]] },
     { id: "moestuin", naam: "Moestuin-meppen", sub: "Red het kerstdiner", icoon: "🥬", doel: "Bescherm je sla 45 seconden lang, tot het kerstdiner. Al je sla kwijt? Dan heb je verloren.",
       uitleg: [["🐌", "Mep slakken, rupsen en mollen plat voordat ze je sla opeten."], ["👶", "Sla niet op de baby! Dat doet auw en kost je ook een krop."],
         ["<img src='img/niet-meppen.webp?v=2' alt=''>", "J.P. mag je ook niet slaan. Echt niet doen!"],
-        ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
-      win: "De kerstsalade is gered en de baby zit onder de modder.", verlies: "De slakken hebben je kerstsalade op." },
+        ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]] },
     { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, voordat de tijd om is.",
       uitleg: [["🥕", "Vang wat bovenin oranje is. Iets anders vangen kost een hartje."], ["👶", "De baby gooit luiers, sokken en knuffels naar je pan. Raak kost ook een hartje."],
         ["😴", "Vang de speen, dan slaapt de baby 6 seconden."],
-        ["👆", "Sleep met je vinger om de pan te bewegen (of gebruik de pijltjes)."]],
-      win: "Stoofpot met een flinke scheut bier. Heerlijk.", verlies: "Dit wordt frietjes halen." },
+        ["👆", "Sleep met je vinger om de pan te bewegen (of gebruik de pijltjes)."]] },
   ];
 
   // Voortgang. Met ?test in het adres zijn alle spellen meteen open.
@@ -211,12 +208,15 @@
         SAMEN.host.uitslag(g.id, won, won && S.won === 3); SAMEN.host.spel(null);
         running?.stop(); running = null;
         if (won) {
-          const o = overlay(`<div class="big">${g.icoon}</div><h2>Gewonnen!</h2><p>${g.win}</p>
+          const [titel, tekst] = MELDINGEN.gewonnen[g.id];
+          const o = overlay(`<div class="big">${g.icoon}</div><h2>${titel}</h2><p>${tekst}</p>
             <button class="btn">${i === 2 && S.won === 3 ? "Naar de cadeaus" : "Verder"}</button>`);
           o.querySelector(".btn").onclick = i === 2 && S.won === 3 ? finale : map;
         } else {
-          bindStart(overlay(`${KERST.JP}<h2>Net niet!</h2><p>${reden?.tekst || g.verlies}</p>
-            <p class="doel">${S.lost[g.id] < HULP.length ? "J.P. heeft voor je getraind: de volgende poging gaat iets makkelijker." : "J.P. gelooft in je. Nog één keer!"}</p>
+          const keer = S.lost[g.id] - 1, om = (rij) => rij[keer % rij.length];
+          const [titel, tekst] = om(MELDINGEN.verloren[reden]);
+          bindStart(overlay(`${KERST.JP}<h2>${titel}</h2><p>${tekst}</p>
+            <p class="doel">${om(MELDINGEN.jp[g.id])}</p>
             <button class="btn" data-go>Nog een keer</button><button class="link" data-back>Terug</button>`), i);
         }
         liedAan();

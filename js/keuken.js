@@ -36,7 +36,7 @@
   function caught(i) {
     if (i.s === "speen") { baby.sleep = 6; o.sfx("slaap"); pop(i.x, "Sssst!", "#1c6f8c"); return; }
     if (i.bad) {
-      o.sfx("bah"); hurt(i, "Bah!", { tekst: "Er zit van alles in je stoofpot, behalve eten. Dit wordt frietjes halen." });
+      o.sfx("bah"); hurt(i, "Bah!", "rommel");
     } else if (i.s === step1()) {
       need[i.s]--; o.sfx("plons");
       if (!step1()) { done = true; pop(i.x, "Klaar!", "#2f7d4a"); o.win(); }
@@ -46,7 +46,7 @@
       o.sfx("fout");
       const txt = need[i.s] ? "Nog niet!" : "Genoeg!";
       if (o.hulp > .85) pop(i.x, txt, "#b96f08"); // na veel pogingen kost dit niets meer
-      else hurt(i, txt, { tekst: "Alles door elkaar in de pan, dat is geen recept meer. Let op wat bovenin oranje is." });
+      else hurt(i, txt, "volgorde");
     }
   }
 
@@ -69,7 +69,7 @@
     const sec = Math.ceil(time);
     time -= dt;
     if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
-    if (time <= 0) { time = 0; done = true; o.lose({ tekst: "Te laat! Iedereen heeft honger en de stoofpot is nog niet klaar." }); return; }
+    if (time <= 0) { time = 0; done = true; o.lose("tijd"); return; }
     const f = 1 - time / TIME;
     if (keys) pan.to += keys * 420 * dt;
     pan.to = Math.max(PAN / 2, Math.min(W - PAN / 2, pan.to));
