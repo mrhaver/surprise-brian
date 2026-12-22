@@ -72,6 +72,7 @@ window.SAMEN = (() => {
     open, sluit, namen, get code() { return code; }, get actief() { return !!peer; },
     spel(id) { if (id !== spel) { spel = id; stand = ""; iedereen(staat()); } },
     stand(t) { if (!peer || t === stand) return; stand = t; if (!hudTimer) hudTimer = setTimeout(() => { hudTimer = 0; iedereen(staat()); }, 700); },
+    hoho(wat) { iedereen({ t: "hoho", wat }); }, // de kerstman praat bij Brian: overal de muziek even zacht
     uitslag(id, won, klaar) { iedereen({ t: "uitslag", won, klaar }); },
   };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && peer?.disconnected && !peer.destroyed) peer.reconnect(); });
@@ -82,7 +83,7 @@ window.SAMEN = (() => {
     moestuin: { naam: "Moestuin-meppen", tip: "Kies een molshoop en laat een beest opduiken.", kol: 3, icoon: "🐌", n: 12, help: "🥬 Plant een krop sla" },
     keuken: { naam: "Papa's keuken", tip: "Kies waar je een vieze luier gooit.", kol: 3, icoon: "💩", n: 3, help: "😴 Gooi een speen" },
   };
-  function gast(app, { sfx, terug, bewaard, bewaar, muziek }) {
+  function gast(app, { sfx, terug, bewaard, bewaar, muziek, hoho }) {
     let p = null, conn = null, nu = null, dicht = false, pogingen = 0;
     const $ = (s) => app.querySelector(s);
     const scherm = (html) => { app.innerHTML = `<section class="screen center gast">${html}</section>`; };
@@ -176,6 +177,7 @@ window.SAMEN = (() => {
       } else if (m.t === "uitslag") {
         sfx(m.won ? "win" : "lose");
         wacht(m.klaar ? "Brian heeft alles gehaald!" : m.won ? "Verdorie, Brian wint!" : "Hoppa, Brian ligt eruit!", m.klaar ? "Tijd voor de cadeaus. Doe alsof je hem de hele tijd hielp." : m.won ? "De volgende keer harder pesten." : "Goed gepest! Kijk onschuldig en wacht op de volgende poging.");
+      } else if (m.t === "hoho") { if (!nu) hoho(m.wat);
       } else if (m.t === "ok" && nu) {
         sfx(m.wat === "help" ? "rol" : "prot"); navigator.vibrate?.(30);
         $(".melding").textContent = m.wat === "help" ? "Wat lief van je!" : ["Hihi, raak!", "Arme Brian…", "Goed bezig!"][Math.floor(Math.random() * 3)];

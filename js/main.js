@@ -23,7 +23,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Geluid
-  let ac, out, hoofd, menu = false; // menu: hoort er nu muziek te klinken?
+  let ac, out, hoofd, mz, menu = false; // menu: hoort er nu muziek te klinken?
   // Wat J.P. roept na een klap, om de beurt: [begin, duur, tekst] uit geluid/jp.mp3
   const ROEP = [[0.0, 1.41, "Stoute piñata!"], [1.66, 2.1, "Au! Wij waren toch een team?"], [4.01, 1.96, "Hé, ik ben geen piñata!"], [6.22, 2.24, "Nog één keer en ik pak de gewichten!"]];
   let roepBuf = null, haalt = false, klappen = 0;
@@ -43,11 +43,70 @@
     }
     return tekst;
   }
+  // De kerstman na elk spel: [begin, duur, tekst] uit geluid/kerstman.mp3
+  const HOHO = {
+    pacman: [0.0, 5.66, "Ho ho ho! Goed gedaan, Brian! Alle flesjes binnen, en geen poep aan je sokken!"],
+    moestuin: [5.86, 5.26, "Ho ho ho! Goed gedaan! De sla is gered, het kerstdiner kan beginnen!"],
+    keuken: [11.31, 6.98, "Ho ho ho! Goed gedaan, chef! Dat ruikt heerlijk. Schep voor mij ook maar een bordje op!"],
+    slot: [18.49, 6.09, "Ho ho ho! Vrolijk kerstfeest, papa Brian! Nu mag je de cadeautjes uitpakken!"],
+    poep: [24.79, 5.92, "Ho ho, oh nee! Een volle luier! En ik heb net een schone broek aan."],
+    slakken: [30.91, 5.94, "Ho ho, helaas! De slakken hebben je sla op. Zelfs mijn rendieren eten netter."],
+    baby: [37.05, 6.05, "Ho ho ho, stop! Dat was de baby! Nu sta jij op mijn stoute lijstje."],
+    jp: [43.3, 7.4, "Ho ho ho, stop! Dat is geen mol, dat is J.P.! Jij krijgt dit jaar een zak aardappels."],
+    rommel: [50.9, 5.59, "Ho ho, bah! Er zit een luier in de stoofpot! Ik neem wel een koekje."],
+    volgorde: [56.7, 5.42, "Ho ho ho, wacht even, chef! Dat is niet de goede volgorde. Kijk eens bovenin."],
+    tijd: [62.32, 4.94, "Ho ho, helaas! Te laat! Mijn rendieren hebben al bij de buren gegeten."],
+  };
+  let hohoBuf = null, hohoHaalt = false, hohoBron = null, hohoKlaar = 0, praat = "";
+  function haalHoho() {
+    if (hohoHaalt || hohoBuf) return;
+    hohoHaalt = true;
+    fetch("geluid/kerstman.mp3?v=5032cd").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b))
+      .then((b) => (hohoBuf = b)).catch(() => {}).finally(() => (hohoHaalt = false));
+  }
+  // Muziek heel zacht op de achtergrond, en na zoveel seconden rustig terug
+  function demp(sec, terug = 2.5) {
+    if (!mz) return;
+    const g = mz.gain, t = ac.currentTime, v = MUZIEK.speelt ? g.value : .1;
+    g.cancelScheduledValues(t); g.setValueAtTime(v, t);
+    if (sec) { g.linearRampToValueAtTime(.1, t + .25); g.setValueAtTime(.1, t + Math.max(.3, sec)); }
+    g.linearRampToValueAtTime(1, t + sec + terug);
+  }
+  function kerstman(wat) {
+    zwijg(true);
+    const [begin, duur, tekst] = HOHO[wat];
+    praat = tekst;
+    if (hohoBuf && klinkt()) {
+      demp(duur + .2);
+      hohoBron = ac.createBufferSource(); hohoBron.buffer = hohoBuf; hohoBron.connect(out); hohoBron.start(ac.currentTime + .1, begin, duur);
+      SAMEN.host.hoho(wat);
+    }
+    hohoKlaar = setTimeout(() => { praat = ""; hohoBron = null; toon(); }, duur * 1000 + 400);
+    toon();
+  }
+  function zwijg(door) {
+    clearTimeout(hohoKlaar); praat = "";
+    if (!hohoBron) return;
+    try { hohoBron.stop(); } catch {}
+    hohoBron = null;
+    if (!door) demp(0, .4);
+  }
+  // Confetti bij winst, drolletjes bij verlies
+  function strooi(won) {
+    document.getElementById("strooi")?.remove();
+    const el = document.createElement("div"), kleur = ["#e23b3b", "#f2b01f", "#4fb56a", "#5aa9e6", "#fff4d9"], em = won ? ["🎉", "⭐", "🎄", "🎁"] : ["💩", "💩", "🧻"];
+    el.id = "strooi"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = Array.from({ length: won ? 90 : 16 }, (_, k) => {
+      const papier = won && k % 6;
+      return `<i class="${papier ? "papier" : ""}" style="left:${Math.random() * 100}%;--x:${Math.random() * 30 - 15}vw;--r:${(Math.random() * 6 - 3).toFixed(1)}turn;animation-duration:${(won ? 2.4 : 3.4) + Math.random() * 2}s;animation-delay:${Math.random() * (won ? .9 : 1.4)}s;${papier ? `background:${kleur[k % 5]}` : ""}">${papier ? "" : em[k % em.length]}</i>`;
+    }).join("");
+    document.body.append(el); setTimeout(() => el.remove(), 7500);
+  }
   let stuk = false, aanVoorTik = false;
   const klinkt = () => ac?.state === "running";
   function music() {
-    if (klinkt()) haalRoep();
-    if (menu && klinkt()) MUZIEK.start(ac, out, toon); else MUZIEK.stop();
+    if (klinkt()) { haalRoep(); haalHoho(); }
+    if (menu && klinkt()) MUZIEK.start(ac, mz, toon); else MUZIEK.stop();
     showMute(); toon();
   }
   // De meelopende liedtekst staat onderin elk scherm waar muziek klinkt
@@ -59,7 +118,7 @@
     const vraag = !S.mute && !klinkt();
     el.classList.toggle("vraag", vraag);
     if (vraag) { if (!el.querySelector("button")) el.innerHTML = `<button class="btn klein">🎵 Zet de muziek aan</button>`; } // de tik zelf wekt het geluid
-    else el.textContent = !S.mute && MUZIEK.speelt ? regel : "";
+    else el.textContent = praat ? "🎅 " + praat : !S.mute && MUZIEK.speelt ? regel : "";
   }
   function liedAan() {
     menu = true;
@@ -78,6 +137,7 @@
         ac = new (window.AudioContext || window.webkitAudioContext)();
         out = ac.createDynamicsCompressor(); hoofd = ac.createGain(); hoofd.gain.value = S.mute ? 0 : 1;
         out.connect(hoofd).connect(ac.destination);
+        mz = ac.createGain(); mz.connect(out); hohoBron = null; // de muziek apart, zodat die zachter kan als de kerstman praat
         ac.onstatechange = music;
       }
       if (!klinkt()) {
@@ -148,6 +208,7 @@
     S.gast ||= {};
     KERST.toon(true);
     gast = SAMEN.gast(app, { sfx, terug: S.won ? map : start, bewaard: S.gast, bewaar: save,
+      hoho: (wat) => { if (Object.hasOwn(HOHO, wat)) demp(HOHO[wat][1] + .2); },
       muziek: (aan) => { if (aan) liedAan(); else { menu = false; music(); } } });
   }
 
@@ -240,13 +301,14 @@
 
   function play(i) {
     const g = GAMES[i];
+    zwijg(); document.getElementById("strooi")?.remove();
     const $ = show(`<section class="game"><div class="hud"><span></span><span></span></div><div class="stage"></div></section>`);
     const [l, r] = app.querySelectorAll(".hud span");
     let over = false;
     const end = (won, reden) => {
       if (over) return;
       over = true; speelt = null;
-      sfx(won ? "win" : "lose");
+      sfx(won ? "win" : "lose"); strooi(won); if (won) sfx("bel");
       if (won) S.won = Math.max(S.won, i + 1);
       else S.lost[g.id] = (S.lost[g.id] || 0) + 1;
       save();
@@ -266,6 +328,7 @@
             <button class="btn" data-go>Nog een keer</button><button class="link" data-back>Terug</button>`), i);
         }
         liedAan();
+        queueMicrotask(() => kerstman(won ? g.id : reden));
       }, g.id === "moestuin" ? 1500 : 900);
     };
     sfx("start");
@@ -293,7 +356,8 @@
       `<i style="left:${Math.random() * 96}%;animation-duration:${4 + Math.random() * 4}s;animation-delay:${-Math.random() * 8}s">${em[k % em.length]}</i>`).join("");
     $(".btn").onclick = map;
     liedAan();
-    sfx("win");
+    sfx("win"); strooi(true);
+    queueMicrotask(() => kerstman("slot"));
   }
 
   // Na herladen de anderen weer laten aanhaken

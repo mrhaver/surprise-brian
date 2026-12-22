@@ -114,7 +114,11 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 @keyframes lamp{from{filter:brightness(1.15)}to{filter:brightness(.55)}}
 #kerst b{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:sneeuw linear infinite}
 @keyframes sneeuw{50%{transform:translate(18px,52vh)}to{transform:translate(-6px,104vh)}}
-@media (prefers-reduced-motion:reduce){#kerst *,.lampjes i,.foto ellipse{animation:none}#kerst b{display:none}.auw .pop{animation:none}.confetti{display:none}.bottle .liquid{transition:none}}
+#strooi{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+#strooi i{position:absolute;top:-8%;font-style:normal;font-size:1.8rem;opacity:0;animation:strooi cubic-bezier(.3,.3,.7,1) both}
+#strooi .papier{width:9px;height:15px;border-radius:2px}
+@keyframes strooi{0%{transform:none;opacity:1}85%{opacity:1}100%{transform:translate(var(--x),112vh) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){#kerst *,.lampjes i,.foto ellipse{animation:none}#kerst b{display:none}.auw .pop{animation:none}.confetti,#strooi{display:none}.bottle .liquid{transition:none}}
 
 #toast{position:fixed;z-index:15;left:50%;top:calc(7px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;width:max-content;max-width:94vw;padding:11px 18px;border-radius:14px;background:var(--red);color:#fff;font:400 1.2rem/1.2 Lilita,sans-serif;text-align:center;transition:transform .2s,opacity .2s;pointer-events:none}
 #toast.aan{transform:translate(-50%,0);opacity:1}
