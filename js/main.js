@@ -8,7 +8,7 @@
       win: "Alle flesjes binnen, en je handen zijn nog schoon.", verlies: "Dat werd een volle luier." },
     { id: "moestuin", naam: "Moestuin-meppen", sub: "Red je groenten", icoon: "🥬", doel: "Bescherm je sla 45 seconden lang, tot de oogst. Al je sla kwijt? Dan heb je verloren.",
       uitleg: [["🐌", "Mep slakken, rupsen en mollen plat voordat ze je sla opeten."], ["👶", "Sla niet op de baby! Dat doet auw en kost je ook een krop."],
-        ["<img src='img/niet-meppen.webp' alt=''>", "Deze ook niet slaan. Echt niet doen!"],
+        ["<img src='img/niet-meppen.webp' alt=''>", "Jessie mag je ook niet slaan. Echt niet doen!"],
         ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
       win: "De oogst is gered en de baby zit onder de modder.", verlies: "De slakken hebben alles op." },
     { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, binnen 60 seconden.",
@@ -25,7 +25,10 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Geluid
-  let ac, out;
+  let ac, out, menu = false; // menu: hoort er nu muziek te klinken?
+  function music() {
+    if (menu && !S.mute && ac?.state === "running") MUZIEK.start(ac, out); else if (!menu || S.mute) MUZIEK.stop();
+  }
   function wake() {
     try {
       if (!ac) {
@@ -34,25 +37,29 @@
         ac = new (window.AudioContext || window.webkitAudioContext)();
         out = ac.createDynamicsCompressor();
         out.connect(ac.destination);
+        ac.onstatechange = music;
       }
       if (ac.state !== "running") ac.resume();
     } catch {}
   }
   // Browsers geven geluid pas vrij na een echte tik of toets.
   for (const e of ["pointerup", "touchend", "click", "keydown"]) addEventListener(e, wake, { capture: true, passive: true });
+  // Niet doorspelen als de telefoon vergrendeld is of een andere app open staat.
+  document.addEventListener("visibilitychange", () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
   function sfx(name) {
     if (S.mute || !ac || ac.state !== "running") return;
     try { GELUID[name](ac, out, ac.currentTime + .005); } catch {}
   }
   const mute = document.getElementById("mute");
   const showMute = () => { mute.textContent = S.mute ? "🔇" : "🔊"; mute.setAttribute("aria-label", S.mute ? "Geluid aan" : "Geluid uit"); };
-  mute.onclick = () => { S.mute = !S.mute; save(); showMute(); sfx("klik"); };
+  mute.onclick = () => { S.mute = !S.mute; save(); showMute(); music(); sfx("klik"); };
   showMute();
 
   // Schermen
   let running = null;
   function show(html) {
     running?.stop(); running = null;
+    menu = false; queueMicrotask(music); // start en map zetten menu weer aan
     app.innerHTML = html;
     scrollTo(0, 0);
     return (sel) => app.querySelector(sel);
@@ -69,6 +76,7 @@
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
       <p>Handen af van die cadeautjes. Win eerst drie spellen, dan mag je uitpakken.</p>
       <button class="btn">Begin</button></section>`);
+    menu = true;
     bottle($("section"), 0);
     $(".btn").onclick = () => { sfx("klik"); map(); };
   }
@@ -80,6 +88,7 @@
       ${GAMES.map((g, i) => `<button class="level ${i < S.won ? "done" : ""}" data-i="${i}" ${i > S.won && !test ? "disabled" : ""}>
         <b>${i + 1}. ${g.naam}</b><span>${i < S.won ? "Gehaald ✓" : i > S.won && !test ? "🔒 Nog op slot" : g.sub}</span></button>`).join("")}
       ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}</div></section>`);
+    menu = true;
     bottle($("section"), S.won / 3);
     app.querySelectorAll(".level").forEach((b) => (b.onclick = () => intro(+b.dataset.i)));
     if (left === 0) $("#fin").onclick = finale;
