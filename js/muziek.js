@@ -19,27 +19,27 @@ window.MUZIEK = (() => {
     [13.13, 2.451, 0.11, "had ik maar een overall!"],
     [15.781, 2.082, 0.49, "Een pakje onder de boom,"],
     [18.063, 2.167, 0.36, "het ruikt niet naar slagroom!"],
-    [20.43, 2.952, 0.14, "Kling klokje, klingelingeling,"],
-    [23.582, 3.171, 0.2, "wat is dat voor een bruin, warm ding?"],
-    [26.953, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
-    [29.219, 1.728, 0.19, "Nee, de luier is kapot!"],
-    [31.147, 3.406, 0.35, "Stille nacht, heilige nacht?"],
-    [34.753, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
-    [38.404, 1.46, 0.06, "Eerst een luiertje,"],
-    [40.064, 1.584, 0.37, "en dan pas een biertje!"],
-    [41.848, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
-    [43.896, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
-    [47.759, 3.132, 0.327, "Game over, zei de baby blij,"],
-    [51.091, 3.623, 0.297, "en spuugde alles over mij-ie-ei!"],
-    [54.914, 1.637, 0.2, "Bibi, was jij dat?"],
-    [56.751, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
-    [59.494, 2.985, 0.105, "Rudolf heeft een rode neus,"],
-    [62.679, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
-    [65.258, 2.632, 0.277, "Dit is de luierblues,"],
-    [68.09, 2.579, 0.277, "de kerst- en luierblues,"],
-    [70.869, 2.53, 0.287, "er zit poep op mijn kerstbloes!"],
-    [73.599, 4.027, 0.277, "Het is maar goed dat er een lied bestaat,"],
-    [77.826, 3.375, 0.277, "dat over kerstluiers gaat!"]];
+    [20.43, 2.317, 0.1, "Kling klokje, klingeling,"],
+    [22.947, 3.171, 0.2, "wat is dat voor een bruin, warm ding?"],
+    [26.318, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
+    [28.584, 1.728, 0.19, "Nee, de luier is kapot!"],
+    [30.512, 3.406, 0.35, "Stille nacht, heilige nacht?"],
+    [34.118, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
+    [37.769, 1.46, 0.06, "Eerst een luiertje,"],
+    [39.429, 1.584, 0.37, "en dan pas een biertje!"],
+    [41.213, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
+    [43.261, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
+    [47.124, 3.132, 0.327, "Game over, zei de baby blij,"],
+    [50.456, 3.623, 0.297, "en spuugde alles over mij-ie-ei!"],
+    [54.279, 1.637, 0.2, "Bibi, was jij dat?"],
+    [56.116, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
+    [58.859, 2.985, 0.105, "Rudolf heeft een rode neus,"],
+    [62.044, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
+    [64.623, 2.632, 0.277, "Dit is de luierblues,"],
+    [67.455, 2.579, 0.277, "de kerst- en luierblues,"],
+    [70.234, 2.53, 0.287, "er zit poep op mijn kerstbloes!"],
+    [72.964, 4.027, 0.277, "Het is maar goed dat er een lied bestaat,"],
+    [77.191, 3.375, 0.277, "dat over kerstluiers gaat!"]];
   const REGELS = {};
   for (let c = 0; c < 6; c++) {
     const b = c < 5 ? c * 16 : SLOT0;
@@ -156,7 +156,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=01a7b8").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=f6efe3").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
