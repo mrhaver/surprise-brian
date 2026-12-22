@@ -61,7 +61,7 @@
   function haalHoho() {
     if (hohoHaalt || hohoBuf) return;
     hohoHaalt = true;
-    fetch("geluid/kerstman.mp3?v=a2f71e").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b))
+    fetch("geluid/kerstman.mp3?v=92739c").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => ac.decodeAudioData(b))
       .then((b) => (hohoBuf = b)).catch(() => {}).finally(() => (hohoHaalt = false));
   }
   // Muziek heel zacht op de achtergrond, en na zoveel seconden rustig terug
