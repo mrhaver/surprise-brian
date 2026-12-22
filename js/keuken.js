@@ -16,7 +16,7 @@
   addEventListener("resize", size);
 
   const TIME = 60, TOP = 58, BABY_Y = TOP + 24;
-  let time = TIME, lives = o.easy ? 5 : 3, next = 1.2, done = false, flash = 0, keys = 0;
+  let time = TIME, lives = 5, next = 1.2, done = false, flash = 0, keys = 0;
   let items = [], pops = [];
   const pan = { x: W / 2, to: W / 2 };
   const baby = { x: W / 2, throwIn: 2.5, sleep: 0, speenIn: o.easy ? 9 : 13 };
@@ -27,11 +27,14 @@
   const pop = (x, s, col) => pops.push({ x: Math.max(60, Math.min(W - 60, x)), y: panY(), t: .9, s, col });
   const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
+  function hurt(i, txt, reden) {
+    lives--; flash = .35; navigator.vibrate?.(90); pop(i.x, `${txt} −1 ❤️`, "#c2301a");
+    if (!lives) { done = true; o.lose(reden); }
+  }
   function caught(i) {
     if (i.s === "speen") { baby.sleep = 6; o.sfx("slaap"); pop(i.x, "Sssst!", "#1c6f8c"); return; }
     if (i.bad) {
-      lives--; flash = .35; o.sfx("bah"); navigator.vibrate?.(90); pop(i.x, "Bah! −1 ❤️", "#c2301a");
-      if (!lives) { done = true; o.lose({ icoon: "🧦", tekst: "Er zit van alles in je stoofpot, behalve eten. Dit wordt frietjes halen." }); }
+      o.sfx("bah"); hurt(i, "Bah!", { icoon: "🧦", tekst: "Er zit van alles in je stoofpot, behalve eten. Dit wordt frietjes halen." });
     } else if (i.s === step1()) {
       need[i.s]--; o.sfx("plons");
       if (!step1()) { done = true; pop(i.x, "Klaar!", "#2f7d4a"); o.win(); }
@@ -39,8 +42,9 @@
       else pop(i.x, "Plons!", "#2b2117");
     } else {
       o.sfx("fout");
-      if (o.easy) pop(i.x, need[i.s] ? "Nog niet!" : "Genoeg!", "#b96f08");
-      else { time = Math.max(.01, time - 3); pop(i.x, `${need[i.s] ? "Nog niet!" : "Genoeg!"} −3 sec`, "#c2301a"); }
+      const txt = need[i.s] ? "Nog niet!" : "Genoeg!";
+      if (o.easy) pop(i.x, txt, "#b96f08"); // met hulp van de baby kost dit niets
+      else hurt(i, txt, { icoon: "🍲", tekst: "Alles door elkaar in de pan, dat is geen recept meer. Let op wat bovenin oranje is." });
     }
   }
 
