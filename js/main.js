@@ -28,7 +28,12 @@
   // Geluid
   let ac, out, menu = false; // menu: hoort er nu muziek te klinken?
   function music() {
-    if (menu && !S.mute && ac?.state === "running") MUZIEK.start(ac, out); else if (!menu || S.mute) MUZIEK.stop();
+    if (menu && !S.mute && ac?.state === "running") MUZIEK.start(ac, out, toon);
+    else if (!menu || S.mute) MUZIEK.stop();
+  }
+  function toon(tekst) {
+    const el = app.querySelector(".lied");
+    if (el) el.textContent = "♪ " + tekst;
   }
   function wake() {
     try {
@@ -92,6 +97,7 @@
         <b>${i + 1}. ${g.naam}</b><span>${i < S.won ? "Gehaald ✓" : i > S.won && !test ? "🔒 Nog op slot" : g.sub}</span></button>`).join("")}
       ${left === 0 ? `<button class="btn" id="fin">Naar de cadeaus</button>` : ""}</div></section>`);
     menu = true;
+    $("section").insertAdjacentHTML("afterend", `<p class="lied" aria-live="off"></p>`);
     bottle($("section"), S.won / 3);
     app.querySelectorAll(".level").forEach((b) => (b.onclick = () => intro(+b.dataset.i)));
     if (left === 0) $("#fin").onclick = finale;
