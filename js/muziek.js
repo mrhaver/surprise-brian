@@ -53,7 +53,7 @@ window.MUZIEK = (() => {
     [96, 122.1, 3.15, 0.36, "Dit is de luierblues,"],
     [98, 125.45, 2.96, 0.37, "de kerst- en luierblues,"],
     [99, 128.61, 4.58, -1.604, "het is maar goed dat er een lied bestaat,"],
-    [101, 133.39, 4.46, -1.549, "dat over kerstluiers gaat!"]];
+    [101, 133.39, 4.46, -1.549, "dat over kerstluiers gaat! Yeah!"]];
   const REGELS = {};
   ZANG.forEach(([n, begin, duur, aanloop, tekst], i) => {
     // De tweede helft van een grap (en van de slotzin) komt achter de eerste helft in beeld
