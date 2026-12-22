@@ -5,10 +5,10 @@ window.MUZIEK = (() => {
   // Couplet van 16 maten: acht maten stop-time met twee grappen, dan het refrein.
   const E = 40, A = 45, B = 47;
   const REFREIN = [A, A, E, E, B, A, E, B];
-  // Zes coupletten van 16 maten; vóór het laatste zit een solo van 8 maten
-  const SOLO0 = 5 * 16, SLOT0 = SOLO0 + 8, BARS = SLOT0 + 16;
+  // Zes coupletten van 16 maten; vóór het laatste zit een solo van 8 maten, na het laatste refrein een slotzin van 4 maten
+  const SOLO0 = 5 * 16, SLOT0 = SOLO0 + 8, EIND0 = SLOT0 + 16, BARS = EIND0 + 4;
   // Plek van maat n: [solo?, maat binnen het couplet (0-7 grappen, 8-15 refrein), couplet]
-  const plaats = (n) => n < SOLO0 ? [false, n % 16, Math.floor(n / 16)] : n < SLOT0 ? [true, n - SOLO0, 5] : [false, n - SLOT0, 5];
+  const plaats = (n) => n < SOLO0 ? [false, n % 16, Math.floor(n / 16)] : n < SLOT0 ? [true, n - SOLO0, 5] : [false, n - (n < EIND0 ? SLOT0 : EIND0), 5];
   // Zang uit geluid/zang.mp3: [begin, duur, aanloop vóór de eerste tel, tekst]
   const ZANG = [
     [0.0, 1.498, 0.17, "Doe maar gewoon,"],
@@ -37,13 +37,17 @@ window.MUZIEK = (() => {
     [62.355, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
     [64.934, 2.632, 0.277, "Dit is de luierblues,"],
     [67.766, 2.579, 0.277, "de kerst- en luierblues,"],
-    [70.545, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
+    [70.545, 2.53, 0.287, "er zit poep op mijn kerstbloes!"],
+    [73.275, 4.027, 0.277, "Het is maar goed dat er een lied bestaat,"],
+    [77.502, 3.375, 0.277, "dat over kerstluiers gaat!"]];
   const REGELS = {};
   for (let c = 0; c < 6; c++) {
     const b = c < 5 ? c * 16 : SLOT0;
     [0, 2, 4, 6].forEach((m, i) => { const [eerst, nu] = [ZANG[c * 4 + i - 1], ZANG[c * 4 + i]]; REGELS[b + m] = { stem: nu, tekst: i % 2 ? eerst[3] + " " + nu[3] : nu[3] }; });
     [8, 10, 12].forEach((m, i) => (REGELS[b + m] = { stem: ZANG[24 + i], tekst: ZANG[24 + i][3] }));
   }
+  REGELS[EIND0] = { stem: ZANG[27], tekst: ZANG[27][3] };
+  REGELS[EIND0 + 2] = { stem: ZANG[28], tekst: ZANG[27][3] + " " + ZANG[28][3] };
   REGELS[SOLO0] = { tekst: "(jingelbelletjes-solo)" };
   // Mondharmonica: [tel, noot, lengte in tellen]
   // Kerstliedjes in shuffle: Jingle Bells en Deck the Halls (beide rechtenvrij)
@@ -152,7 +156,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=a846dd").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=5dfb46").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
