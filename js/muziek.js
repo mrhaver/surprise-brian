@@ -2,13 +2,13 @@
 window.MUZIEK = (() => {
   const BEAT = 60 / 92, a = 2 / 3, z = 1 / 3;
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-  // Couplet van 16 maten: acht maten stop-time met twee grappen, dan het refrein. Na vier coupletten een solo.
+  // Couplet van 16 maten: acht maten stop-time met twee grappen, dan het refrein.
   const E = 40, A = 45, B = 47;
   const REFREIN = [A, A, E, E, B, A, E, B];
-  const BARS = 4 * 16 + 8 + 12; // vier coupletten, solo, toegift van vier maten grap plus refrein
-  // Plek van maat n: k telt binnen het couplet (0-7 grappen, 8-15 refrein), in de toegift vallen maat 4-7 weg
-  // Maat 32-35 is een tussenspel, tot er een nieuwe grap is ingesproken
-  const plaats = (n) => n >= 32 && n < 36 ? [true, n - 32, 2] : n < 64 ? [false, n % 16, Math.floor(n / 16)] : n < 72 ? [true, n - 64, 4] : [false, n - 72 + (n >= 76 ? 4 : 0), 4];
+  // Zes coupletten van 16 maten; vóór het laatste zit een solo van 8 maten
+  const SOLO0 = 5 * 16, SLOT0 = SOLO0 + 8, BARS = SLOT0 + 16;
+  // Plek van maat n: [solo?, maat binnen het couplet (0-7 grappen, 8-15 refrein), couplet]
+  const plaats = (n) => n < SOLO0 ? [false, n % 16, Math.floor(n / 16)] : n < SLOT0 ? [true, n - SOLO0, 5] : [false, n - SLOT0, 5];
   // Zang uit geluid/zang.mp3: [begin, duur, aanloop vóór de eerste tel, tekst]
   const ZANG = [
     [0.0, 1.498, 0.17, "Doe maar gewoon,"],
@@ -19,30 +19,32 @@ window.MUZIEK = (() => {
     [13.231, 2.451, 0.11, "had ik maar een overall!"],
     [15.882, 2.082, 0.49, "Een pakje onder de boom,"],
     [18.164, 2.167, 0.36, "het ruikt niet naar slagroom!"],
-    [20.531, 2.438, 0.19, "Wie poepte in mijn sla?"],
-    [23.169, 1.989, 0.4, "De katten kijken me na!"],
-    [25.358, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
-    [27.624, 1.728, 0.19, "Nee, de luier is kapot!"],
-    [29.552, 3.406, 0.35, "Stille nacht, heilige nacht?"],
-    [33.158, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
-    [36.809, 1.46, 0.06, "Eerst een luiertje,"],
-    [38.469, 1.584, 0.37, "en dan pas een biertje!"],
-    [40.253, 2.632, 0.277, "Dit is de luierblues,"],
-    [43.085, 2.579, 0.277, "de kerst- en luierblues,"],
-    [45.864, 2.53, 0.287, "er zit poep op mijn kerstbloes!"],
-    [48.594, 1.637, 0.2, "Bibi, was jij dat?"],
-    [50.431, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"]];
+    [20.531, 2.952, 0.14, "Kling klokje, klingelingeling,"],
+    [23.683, 3.171, 0.2, "wat is dat voor een bruin, warm ding?"],
+    [27.054, 2.066, 0.16, "Ha, ruik ik stoofpot?"],
+    [29.32, 1.728, 0.19, "Nee, de luier is kapot!"],
+    [31.248, 3.406, 0.35, "Stille nacht, heilige nacht?"],
+    [34.854, 3.451, 0.41, "één scheetje van Manouk en iedereen lacht!"],
+    [38.505, 1.46, 0.06, "Eerst een luiertje,"],
+    [40.165, 1.584, 0.37, "en dan pas een biertje!"],
+    [41.949, 2.755, 0.13, "Game over, zei de baby blij,"],
+    [44.905, 3.222, 0.42, "en spuugde alles over mij!"],
+    [48.327, 1.848, 0.17, "Vroeger ging ik laat naar bed,"],
+    [50.375, 3.663, 0.13, "nu heeft de baby de wekker gezet!"],
+    [54.239, 1.637, 0.2, "Bibi, was jij dat?"],
+    [56.076, 2.543, 0.3, "Of komt het uit iemand anders z'n gat?"],
+    [58.819, 2.985, 0.105, "Rudolf heeft een rode neus,"],
+    [62.004, 2.379, 0.09, "ja, van die luierlucht, echt heus!"],
+    [64.583, 2.632, 0.277, "Dit is de luierblues,"],
+    [67.415, 2.579, 0.277, "de kerst- en luierblues,"],
+    [70.194, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
   const REGELS = {};
-  for (let c = 0; c < 4; c++) {
-    [0, 2, 4, 6].forEach((m, i) => (REGELS[c * 16 + m] = { stem: ZANG[c * 4 + i], tekst: i % 2 ? ZANG[c * 4 + i - 1][3] + " " + ZANG[c * 4 + i][3] : ZANG[c * 4 + i][3] }));
-    [8, 10, 12].forEach((m, i) => (REGELS[c * 16 + m] = { stem: ZANG[16 + i], tekst: ZANG[16 + i][3] }));
+  for (let c = 0; c < 6; c++) {
+    const b = c < 5 ? c * 16 : SLOT0;
+    [0, 2, 4, 6].forEach((m, i) => { const [eerst, nu] = [ZANG[c * 4 + i - 1], ZANG[c * 4 + i]]; REGELS[b + m] = { stem: nu, tekst: i % 2 ? eerst[3] + " " + nu[3] : nu[3] }; });
+    [8, 10, 12].forEach((m, i) => (REGELS[b + m] = { stem: ZANG[24 + i], tekst: ZANG[24 + i][3] }));
   }
-  REGELS[32] = { tekst: "(jingelbelletjes)" }; delete REGELS[34];
-  // Toegift na de solo
-  REGELS[72] = { stem: ZANG[19], tekst: ZANG[19][3] };
-  REGELS[74] = { stem: ZANG[20], tekst: ZANG[19][3] + " " + ZANG[20][3] };
-  [76, 78, 80].forEach((m, i) => (REGELS[m] = { stem: ZANG[16 + i], tekst: ZANG[16 + i][3] }));
-  REGELS[64] = { tekst: "(jingelbelletjes-solo)" };
+  REGELS[SOLO0] = { tekst: "(jingelbelletjes-solo)" };
   // Mondharmonica: [tel, noot, lengte in tellen]
   // Kerstliedjes in shuffle: Jingle Bells en Deck the Halls (beide rechtenvrij)
   const KERSTLICK = [
@@ -131,12 +133,12 @@ window.MUZIEK = (() => {
       }
       // Geluidjes na de grappen
       if (!solo && k === 7) (vers % 2 ? G.miauw : G.auw)(c, zacht(.4), T(0));
-      if (n === 35 || n === 66) G.miauw(c, zacht(.5), T(1));
-      if (n === 71) G.prot(c, zacht(.9), T(2)); // wie was dat?
+      if (n === 35 || n === SOLO0 + 2) G.miauw(c, zacht(.5), T(1));
+      if (n === SLOT0 - 1) G.prot(c, zacht(.9), T(2)); // wie was dat?
       if (!solo && k === 15) G.prot(c, zacht(.5), T(1));
       // Bibi antwoordt, en miauwt verder af en toe zomaar ergens
-      if (n === 72) G.miauw(c, zacht(.75), T(2 + a));
-      else if (n !== 71 && n !== 73 && lot(4) < .09) G.miauw(c, zacht(.3 + lot(5) * .3), T(Math.floor(lot(6) * 3) + z));
+      if (n === SLOT0) G.miauw(c, zacht(.75), T(2 + a));
+      else if (n !== SLOT0 - 1 && n !== SLOT0 + 1 && lot(4) < .09) G.miauw(c, zacht(.3 + lot(5) * .3), T(Math.floor(lot(6) * 3) + z));
       // Stiekeme poepjes, steeds op een andere plek
       if (k !== 15 && lot(1) < .28) G.poepje(c, zacht(.4 + lot(2) * .5), T(Math.floor(lot(3) * 3) + a));
       const v = REGELS[n]?.stem;
@@ -150,7 +152,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=8ea5f7").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=5a1b21").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
