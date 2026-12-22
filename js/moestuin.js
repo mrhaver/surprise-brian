@@ -7,6 +7,8 @@
     <path d="M14 21Q14 12 23 12H30V58H23Q14 58 14 49ZM88 12H95Q104 12 104 21V49Q104 58 95 58H88Z" fill="#c2452d"/></svg>`;
   // Plaatje en de kleuren van de brokstukken
   const PESTS = [["🐌", ["#a5673f", "#7b4526", "#e8c79a"]], ["🐛", ["#8bc34a", "#5d9732", "#d4ec8e"]], [MOL, ["#5b4a48", "#7d6866", "#f08fa0"]]];
+  const FOTO = `<img src="img/niet-meppen.webp" alt="" draggable="false">`;
+  new Image().src = "img/niet-meppen-groot.webp";
   const RUSTIG = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const TIME = 45, BABY = o.easy ? .15 : .28;
   stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
@@ -72,11 +74,15 @@
     hammer(e);
     if (!b.kind) { o.sfx("zwiep"); return; }
     const k = b.kind;
-    hide(b, k === "baby" ? "auw" : "hit");
-    navigator.vibrate?.(k === "baby" ? [60, 50, 120] : 35);
+    const lief = k !== "pest"; // baby of foto: niet slaan
+    hide(b, lief ? "auw" : "hit");
+    navigator.vibrate?.(lief ? [60, 50, 120] : 35);
     if (k === "baby") {
       b.pop.innerHTML = "😭"; o.sfx("auw");
       lose(b, "AUW!", { icoon: "😭", tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
+    } else if (k === "foto") {
+      o.sfx("auw");
+      lose(b, "AUW!", { icoon: `<img class="foto" src="img/niet-meppen-groot.webp" alt="">`, tekst: "Oei, die mocht je écht niet slaan! En pas op, die gewichtjes zijn er niet voor niks." });
     } else { smash(b); o.sfx("mep"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
   }));
 
@@ -99,10 +105,11 @@
       const open = beds.filter((b) => !b.kind && b.rest <= 0);
       if (!open.length) return;
       const b = open[Math.floor(Math.random() * open.length)];
-      b.kind = Math.random() < BABY ? "baby" : "pest";
+      b.kind = Math.random() >= BABY ? "pest" : Math.random() < .5 ? "baby" : "foto";
       const [img, colors] = PESTS[Math.floor(Math.random() * 3)];
       b.colors = colors;
-      b.pop.innerHTML = b.kind === "baby" ? "👶" : img;
+      b.pop.innerHTML = b.kind === "baby" ? "👶" : b.kind === "foto" ? FOTO : img;
+      b.el.classList.toggle("is-foto", b.kind === "foto");
       b.t = (o.easy ? 2.1 : 1.7) - f * (o.easy ? .5 : .68);
       b.el.classList.add("up");
       o.sfx("piep");

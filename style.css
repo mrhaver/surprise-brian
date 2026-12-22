@@ -62,6 +62,10 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 .pop svg{height:100%;max-width:88%}
 .crop{position:absolute;z-index:3;right:5%;bottom:3%;font-size:min(8vw,34px);line-height:1;transition:transform .25s,opacity .25s;pointer-events:none}
 .crop.gone{transform:scale(0);opacity:0}
+.is-foto .pop{height:76%}
+.pop img{height:100%;max-width:96%;object-fit:contain;pointer-events:none;-webkit-touch-callout:none}
+.card .foto{display:block;width:min(100%,250px);margin:auto}
+.card li img{display:block;width:2.2rem}
 .up .pop{transform:none}
 .hit .pop{transform:translateY(-14%) scale(1.45,.22);transform-origin:bottom;transition-duration:.05s}
 .auw .pop{transform:none;animation:snik .14s linear infinite alternate}
