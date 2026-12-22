@@ -11,8 +11,8 @@
         ["<img src='img/niet-meppen.webp' alt=''>", "J.P. mag je ook niet slaan. Echt niet doen!"],
         ["🥬", "Elk beest dat ontsnapt eet een krop sla op."]],
       win: "De oogst is gered en de baby zit onder de modder.", verlies: "De slakken hebben alles op." },
-    { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, binnen 60 seconden.",
-      uitleg: [["🥕", "Vang wat bovenin oranje is. Iets anders vangen kost een hartje."], ["👶", "De baby gooit luiers, sokken en knuffels naar je pan. Raak kost ook een hartje. Je hebt er 5."],
+    { id: "keuken", naam: "Papa's keuken", sub: "Kook een stoofpot met bier", icoon: "🍲", doel: "Vang het recept in de juiste volgorde, voordat de tijd om is.",
+      uitleg: [["🥕", "Vang wat bovenin oranje is. Iets anders vangen kost een hartje."], ["👶", "De baby gooit luiers, sokken en knuffels naar je pan. Raak kost ook een hartje."],
         ["😴", "Vang de speen, dan slaapt de baby 6 seconden."],
         ["👆", "Sleep met je vinger om de pan te bewegen (of gebruik de pijltjes)."]],
       win: "Stoofpot met een flinke scheut bier. Heerlijk.", verlies: "Dit wordt frietjes halen." },
@@ -22,6 +22,7 @@
   const test = new URLSearchParams(location.search).has("test");
   let S = { won: 0, lost: {}, mute: false };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+  if (test) S = { won: 0, lost: {}, mute: S.mute }; // testen begint steeds opnieuw
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Geluid
@@ -54,6 +55,8 @@
   const showMute = () => { mute.textContent = S.mute ? "🔇" : "🔊"; mute.setAttribute("aria-label", S.mute ? "Geluid aan" : "Geluid uit"); };
   mute.onclick = () => { S.mute = !S.mute; save(); showMute(); music(); sfx("klik"); };
   showMute();
+
+  new Image().src = "img/niet-meppen-groot.webp"; // alvast laden
 
   // Schermen
   let running = null;
@@ -102,11 +105,11 @@
     return o;
   }
 
-  const helpBtn = (g) => (S.lost[g.id] || 0) >= 3 ? `<button class="btn alt" data-easy>👶 Hulp van de baby</button>` : "";
+  // Elke verloren poging maakt een spel een stap makkelijker.
+  const HULP = [0, .2, .4, .6, .8, 1];
+  const hulp = (g) => HULP[Math.min(S.lost[g.id] || 0, HULP.length - 1)];
   function bindStart(o, i) {
-    o.querySelector("[data-go]").onclick = () => play(i, false);
-    const e = o.querySelector("[data-easy]");
-    if (e) e.onclick = () => play(i, true);
+    o.querySelector("[data-go]").onclick = () => play(i);
     o.querySelector("[data-back]").onclick = map;
   }
 
@@ -116,10 +119,10 @@
     bindStart(overlay(`<div class="big">${g.icoon}</div><h2>${g.naam}</h2>
       <p class="doel">Doel: ${g.doel[0].toLowerCase() + g.doel.slice(1)}</p>
       <ul>${g.uitleg.map(([a, b]) => `<li><i>${a}</i><span>${b}</span></li>`).join("")}</ul>
-      <button class="btn" data-go>Start</button>${helpBtn(g)}<button class="link" data-back>Terug</button>`), i);
+      <button class="btn" data-go>Start</button><button class="link" data-back>Terug</button>`), i);
   }
 
-  function play(i, easy) {
+  function play(i) {
     const g = GAMES[i];
     const $ = show(`<section class="game"><div class="hud"><span></span><span></span></div><div class="stage"></div></section>`);
     const [l, r] = app.querySelectorAll(".hud span");
@@ -138,14 +141,21 @@
             <button class="btn">${i === 2 && S.won === 3 ? "Naar de cadeaus" : "Verder"}</button>`);
           o.querySelector(".btn").onclick = i === 2 && S.won === 3 ? finale : map;
         } else {
-          bindStart(overlay(`<div class="big">${reden?.icoon || "🙈"}</div><h2>Mislukt!</h2><p>${reden?.tekst || g.verlies}</p>
-            <button class="btn" data-go>Nog een keer</button>${helpBtn(g)}<button class="link" data-back>Terug</button>`), i);
+          bindStart(overlay(`<img class="foto" src="img/niet-meppen-groot.webp" alt="J.P. met gewichtjes"><h2>Net niet!</h2><p>${reden?.tekst || g.verlies}</p>
+            <p class="doel">${S.lost[g.id] < HULP.length ? "J.P. heeft voor je getraind: de volgende poging gaat iets makkelijker." : "J.P. gelooft in je. Nog één keer!"}</p>
+            <button class="btn" data-go>Nog een keer</button><button class="link" data-back>Terug</button>`), i);
         }
       }, g.id === "moestuin" ? 1500 : 900);
     };
     sfx("start");
     running = window.current = window.SPELLEN[g.id]($(".stage"), {
-      easy, sfx, win: () => end(true), lose: (reden) => end(false, reden),
+      hulp: hulp(g), sfx,
+      eersteKeerJP: () => { if (S.jp) return false; S.jp = true; save(); return true; },
+      melding: (html, knop, verder) => {
+        const m = overlay(`${html}<button class="btn">${knop}</button>`);
+        m.querySelector(".btn").onclick = () => { sfx("klik"); m.remove(); verder(); };
+      },
+      win: () => end(true), lose: (reden) => end(false, reden),
       hud: (a, b) => { if (l.textContent !== a) l.textContent = a; if (r.textContent !== b) r.textContent = b; },
     });
   }

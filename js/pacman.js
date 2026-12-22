@@ -1,4 +1,6 @@
 (window.SPELLEN ||= {}).pacman = (stage, o) => {
+  // o.hulp loopt van 0 (eerste poging, net niet te halen) naar 1 (makkelijk)
+  const mix = (zwaar, licht) => zwaar + (licht - zwaar) * o.hulp;
   // Linkerhelft van het doolhof; de rechterhelft is het spiegelbeeld.
   // # muur  . melkflesje  o wc-rol  - deurtje  _ poepjeshok
   const HALF = [
@@ -22,7 +24,7 @@
   size();
   addEventListener("resize", size);
 
-  const SPEED = 6, GSPEED = o.easy ? 2.9 : 3.8, N = o.easy ? 2 : 3, FRIGHT = o.easy ? 11 : 8;
+  const SPEED = 6, GSPEED = mix(5.8, 2.9), N = o.hulp > .85 ? 2 : 3, FRIGHT = mix(3.5, 11), WAIT = mix(1.5, 4.5), ROAM = mix(1, 9);
   let left = map.flat().filter((k) => k === "." || k === "o").length;
   let lives = 3, fright = 0, clock = 0, ready = 1.6, dead = false, done = false;
   let pac, ghosts;
@@ -31,7 +33,7 @@
   const mk = (p) => ({ x: p.x, y: p.y, d: [0, 0], p: 0 });
   function reset() {
     pac = { ...mk(HOME), want: [0, 0], face: [1, 0] };
-    ghosts = Array.from({ length: N }, (_, i) => ({ ...mk({ x: PEN.x - 1 + i, y: PEN.y }), i, wait: i * 4, scared: false }));
+    ghosts = Array.from({ length: N }, (_, i) => ({ ...mk({ x: PEN.x - 1 + i, y: PEN.y }), i, wait: i * WAIT, scared: false }));
     fright = 0;
   }
   reset();
@@ -65,11 +67,11 @@
     const fwd = opt.filter((d) => d[0] !== -g.d[0] || d[1] !== -g.d[1]);
     if (fwd.length) opt = fwd;
     // Afwisselend jagen en even naar een hoek afdwalen.
-    const roam = clock % 20 < 8;
+    const roam = clock % 20 < ROAM;
     let t = [pac.x, pac.y];
     if (g.i === 1) t = [pac.x + pac.face[0] * 3, pac.y + pac.face[1] * 3];
     if (roam) t = [[1, 1], [13, 1], [1, 15]][g.i];
-    if (g.scared || (g.i === 2 && Math.random() < .5)) g.d = opt[Math.floor(Math.random() * opt.length)];
+    if (g.scared || (g.i === 2 && Math.random() < mix(.1, .6))) g.d = opt[Math.floor(Math.random() * opt.length)];
     else g.d = opt.reduce((a, b) => Math.hypot(g.x + b[0] - t[0], g.y + b[1] - t[1]) < Math.hypot(g.x + a[0] - t[0], g.y + a[1] - t[1]) ? b : a);
   }
 

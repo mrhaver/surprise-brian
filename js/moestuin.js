@@ -1,4 +1,6 @@
 (window.SPELLEN ||= {}).moestuin = (stage, o) => {
+  // o.hulp loopt van 0 (eerste poging, net niet te halen) naar 1 (makkelijk)
+  const mix = (zwaar, licht) => zwaar + (licht - zwaar) * o.hulp;
   const MOL = `<svg viewBox="0 0 100 100"><path d="M12 100V55Q12 12 50 12T88 55V100Z" fill="#5b4a48"/><path d="M28 100V74Q28 56 50 56T72 74V100Z" fill="#7d6866"/>
     <circle cx="33" cy="42" r="5" fill="#120c0b"/><circle cx="67" cy="42" r="5" fill="#120c0b"/><ellipse cx="50" cy="55" rx="11" ry="8" fill="#f08fa0"/>
     <path d="M44 66H56V77H44Z" fill="#fff"/><path d="M50 66V77" stroke="#5b4a48" stroke-width="2"/>
@@ -8,12 +10,11 @@
   // Plaatje en de kleuren van de brokstukken
   const PESTS = [["🐌", ["#a5673f", "#7b4526", "#e8c79a"]], ["🐛", ["#8bc34a", "#5d9732", "#d4ec8e"]], [MOL, ["#5b4a48", "#7d6866", "#f08fa0"]]];
   const FOTO = `<img src="img/niet-meppen.webp" alt="" draggable="false">`;
-  new Image().src = "img/niet-meppen-groot.webp";
   const RUSTIG = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const TIME = 45, BABY = o.easy ? .15 : .28;
+  const TIME = 45, BABY = mix(.32, .15);
   stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
   const beds = [...stage.querySelectorAll(".bed")].map((el) => ({ el, pop: el.querySelector(".pop"), say: el.querySelector(".say"), kind: null, t: 0, rest: 0 }));
-  let time = TIME, veg = o.easy ? 9 : 4, next = 1.9, done = false;
+  let time = TIME, veg = Math.round(mix(4, 8)), next = 1.9, done = false, pauze = false;
 
   // De overgebleven kroppen staan zichtbaar tussen de molshopen.
   const crops = [...stage.querySelectorAll(".crop")].map((el, i) => [el, (i * 5) % 12]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
@@ -70,7 +71,7 @@
   }
   beds.forEach((b) => (b.el.onpointerdown = (e) => {
     e.preventDefault();
-    if (done) return;
+    if (done || pauze) return;
     hammer(e);
     if (!b.kind) { o.sfx("zwiep"); return; }
     const k = b.kind;
@@ -79,15 +80,21 @@
     navigator.vibrate?.(lief ? [60, 50, 120] : 35);
     if (k === "baby") {
       b.pop.innerHTML = "😭"; o.sfx("auw");
-      lose(b, "AUW!", { icoon: "😭", tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
+      lose(b, "AUW!", { tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
     } else if (k === "foto") {
       o.sfx("auw");
-      lose(b, "Niet J.P.!", { icoon: `<img class="foto" src="img/niet-meppen-groot.webp" alt="">`, tekst: "J.P. mag je niet slaan! En pas op, die gewichtjes zijn er niet voor niks." });
+      if (o.eersteKeerJP()) { // eerste klap: waarschuwing, nog geen krop kwijt
+        say(b, "Niet J.P.!"); pauze = true;
+        setTimeout(() => o.melding(`<img class="foto" src="img/niet-meppen-groot.webp" alt=""><h2>Ho, stop!</h2>
+          <p>Dit moet je echt niet doen! Jullie zijn een team vanaf nu.</p><p>De volgende klap kost je een krop sla.</p>`, "Oké, wij zijn een team", () => (pauze = false)), 550);
+        return;
+      }
+      lose(b, "Niet J.P.!", { tekst: "J.P. mag je niet slaan! Die gewichtjes zijn er niet voor niks." });
     } else { smash(b); o.sfx("mep"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
   }));
 
   function step(dt) {
-    if (done) return;
+    if (done || pauze) return;
     const sec = Math.ceil(time);
     time -= dt;
     if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
@@ -97,11 +104,11 @@
       if (b.rest > 0) b.rest -= dt;
       if (b.kind && (b.t -= dt) <= 0) {
         const k = b.kind; hide(b);
-        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", { icoon: "🐌", tekst: "De slakken hebben alles op." }); if (done) return; }
+        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", { tekst: "De slakken hebben alles op." }); if (done) return; }
       }
     }
     if ((next -= dt) <= 0) {
-      next = (o.easy ? 1.05 : .93) - f * (o.easy ? .3 : .43);
+      next = mix(.8, 1.05) - f * mix(.45, .3);
       const open = beds.filter((b) => !b.kind && b.rest <= 0);
       if (!open.length) return;
       const b = open[Math.floor(Math.random() * open.length)];
@@ -110,7 +117,7 @@
       b.colors = colors;
       b.pop.innerHTML = b.kind === "baby" ? "👶" : b.kind === "foto" ? FOTO : img;
       b.el.classList.toggle("is-foto", b.kind === "foto");
-      b.t = (o.easy ? 2.1 : 1.7) - f * (o.easy ? .5 : .68);
+      b.t = mix(1.17, 2.1) - f * mix(.55, .5);
       b.el.classList.add("up");
       o.sfx("piep");
     }

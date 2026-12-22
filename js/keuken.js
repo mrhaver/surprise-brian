@@ -1,7 +1,9 @@
 (window.SPELLEN ||= {}).keuken = (stage, o) => {
-  const need = { "🥩": 3, "🥕": 4, "🧅": 4, "🥔": 4, "🍺": 3 };
+  // o.hulp loopt van 0 (eerste poging, net niet te halen) naar 1 (makkelijk)
+  const mix = (zwaar, licht) => zwaar + (licht - zwaar) * o.hulp;
+  const need = Object.fromEntries([["🥩", 5, 2], ["🥕", 6, 3], ["🧅", 6, 3], ["🥔", 6, 3], ["🍺", 4, 2]].map(([s, zwaar, licht]) => [s, Math.round(mix(zwaar, licht))]));
   const BAD = ["luier", "🧦", "🧸"];
-  const W = 360, PAN = o.easy ? 115 : 82;
+  const W = 360, PAN = mix(68, 115);
   const cv = document.createElement("canvas"), c = cv.getContext("2d");
   stage.append(cv);
   let H = 500, k = 1;
@@ -15,11 +17,11 @@
   size();
   addEventListener("resize", size);
 
-  const TIME = 60, TOP = 58, BABY_Y = TOP + 24;
-  let time = TIME, lives = 5, next = 1.2, done = false, flash = 0, keys = 0;
+  const TIME = Math.round(mix(40, 60)), TOP = 58, BABY_Y = TOP + 24;
+  let time = TIME, lives = Math.round(mix(3, 6)), next = 1.2, done = false, flash = 0, keys = 0;
   let items = [], pops = [];
-  const pan = { x: W / 2, to: W / 2 };
-  const baby = { x: W / 2, throwIn: 2.5, sleep: 0, speenIn: o.easy ? 9 : 13 };
+  const pan = { x: W / 2, to: W / 2, w: PAN };
+  const baby = { x: W / 2, throwIn: 2.5, sleep: 0, speenIn: mix(16, 9) };
   const steps = Object.keys(need);
   const step1 = () => steps.find((s) => need[s] > 0); // wat er nu in de pan moet
   const st = { need, pan, baby, get step() { return step1(); }, get items() { return items; }, get panY() { return panY(); }, stop };
@@ -34,7 +36,7 @@
   function caught(i) {
     if (i.s === "speen") { baby.sleep = 6; o.sfx("slaap"); pop(i.x, "Sssst!", "#1c6f8c"); return; }
     if (i.bad) {
-      o.sfx("bah"); hurt(i, "Bah!", { icoon: "🧦", tekst: "Er zit van alles in je stoofpot, behalve eten. Dit wordt frietjes halen." });
+      o.sfx("bah"); hurt(i, "Bah!", { tekst: "Er zit van alles in je stoofpot, behalve eten. Dit wordt frietjes halen." });
     } else if (i.s === step1()) {
       need[i.s]--; o.sfx("plons");
       if (!step1()) { done = true; pop(i.x, "Klaar!", "#2f7d4a"); o.win(); }
@@ -43,8 +45,8 @@
     } else {
       o.sfx("fout");
       const txt = need[i.s] ? "Nog niet!" : "Genoeg!";
-      if (o.easy) pop(i.x, txt, "#b96f08"); // met hulp van de baby kost dit niets
-      else hurt(i, txt, { icoon: "🍲", tekst: "Alles door elkaar in de pan, dat is geen recept meer. Let op wat bovenin oranje is." });
+      if (o.hulp > .85) pop(i.x, txt, "#b96f08"); // na veel pogingen kost dit niets meer
+      else hurt(i, txt, { tekst: "Alles door elkaar in de pan, dat is geen recept meer. Let op wat bovenin oranje is." });
     }
   }
 
@@ -55,7 +57,7 @@
     const sec = Math.ceil(time);
     time -= dt;
     if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
-    if (time <= 0) { time = 0; done = true; o.lose({ icoon: "⏱️", tekst: "Te laat! Iedereen heeft honger en de stoofpot is nog niet klaar." }); return; }
+    if (time <= 0) { time = 0; done = true; o.lose({ tekst: "Te laat! Iedereen heeft honger en de stoofpot is nog niet klaar." }); return; }
     const f = 1 - time / TIME;
     if (keys) pan.to += keys * 420 * dt;
     pan.to = Math.max(PAN / 2, Math.min(W - PAN / 2, pan.to));
@@ -63,25 +65,25 @@
 
     // Eten: ongeveer de helft is wat je nu nodig hebt, de rest brengt je in de war.
     if ((next -= dt) <= 0) {
-      next = (o.easy ? .75 : .62) - f * .12;
-      const now = step1(), s = Math.random() < (o.easy ? .65 : .48) ? now : pick(steps.filter((x) => x !== now));
+      next = mix(.55, .85) - f * .12;
+      const now = step1(), s = Math.random() < mix(.4, .7) ? now : pick(steps.filter((x) => x !== now));
       items.push({ s, x: 26 + Math.random() * (W - 52), y: TOP - 10, vx: 0,
-        v: (o.easy ? 150 : 200) + f * (o.easy ? 40 : 100) + Math.random() * 40, r: Math.random() * 6, w: (Math.random() - .5) * 3 });
+        v: mix(250, 150) + f * mix(130, 40) + Math.random() * 40, r: Math.random() * 6, w: (Math.random() - .5) * 3 });
     }
     // De baby kruipt achter je aan en gooit rommel naar de plek waar je pan staat.
     if (baby.sleep > 0) baby.sleep -= dt;
     else {
-      const go = pan.x - baby.x, max = (o.easy ? 50 : 110) * dt;
+      const go = pan.x - baby.x, max = mix(150, 50) * dt;
       baby.x += Math.max(-max, Math.min(max, go));
       if ((baby.throwIn -= dt) <= 0) {
-        baby.throwIn = (o.easy ? 3.4 : 1.55) - f * (o.easy ? .4 : .6);
-        const v = (o.easy ? 190 : 250) + f * (o.easy ? 40 : 90), t = (panY() - BABY_Y) / v;
+        baby.throwIn = mix(.95, 3.4) - f * mix(.4, .4);
+        const v = mix(300, 170) + f * mix(120, 40), t = (panY() - BABY_Y) / v;
         items.push({ s: pick(BAD), bad: true, x: baby.x, y: BABY_Y, v, vx: (pan.x + (Math.random() - .5) * 50 - baby.x) / t, r: 0, w: 7 });
         o.sfx("gooi");
       }
     }
     if ((baby.speenIn -= dt) <= 0) {
-      baby.speenIn = o.easy ? 12 : 17;
+      baby.speenIn = mix(19, 12);
       items.push({ s: "speen", x: 40 + Math.random() * (W - 80), y: TOP - 10, vx: 0, v: 230, r: 0, w: 3 });
     }
     const y = panY();
