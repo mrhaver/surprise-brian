@@ -22,7 +22,7 @@
   size();
   addEventListener("resize", size);
 
-  const SPEED = 5.6, GSPEED = o.easy ? 2.9 : 3.8, N = o.easy ? 2 : 3, FRIGHT = o.easy ? 11 : 8;
+  const SPEED = 6, GSPEED = o.easy ? 2.9 : 3.8, N = o.easy ? 2 : 3, FRIGHT = o.easy ? 11 : 8;
   let left = map.flat().filter((k) => k === "." || k === "o").length;
   let lives = 3, fright = 0, clock = 0, ready = 1.6, dead = false, done = false;
   let pac, ghosts;
@@ -78,6 +78,10 @@
     // Midden in een gang meteen kunnen omkeren.
     if (pac.p > 0 && d[0] === -pac.d[0] && d[1] === -pac.d[1]) {
       pac.x = (pac.x + pac.d[0] + W) % W; pac.y += pac.d[1]; pac.p = 1 - pac.p; pac.d = pac.face = d;
+    } else if (pac.p > 0 && pac.p < .45 && d[0] !== pac.d[0] && d[1] !== pac.d[1] && free(pac.x + d[0], pac.y + d[1])) {
+      // Net voorbij de bocht: toch nog afslaan, en vloeiend laten zien.
+      pac.slide = [(pac.d[0] - d[0]) * pac.p, (pac.d[1] - d[1]) * pac.p];
+      pac.d = pac.face = d;
     }
   }
   st.steer = steer;
@@ -91,6 +95,7 @@
     }
     clock += dt;
     if (fright > 0 && (fright -= dt) <= 0) ghosts.forEach((g) => (g.scared = false));
+    if (pac.slide) { pac.slide = pac.slide.map((v) => v * Math.exp(-dt * 28)); if (Math.hypot(...pac.slide) < .02) pac.slide = null; }
     move(pac, SPEED * dt, pacChoose);
     for (const g of ghosts) {
       if (g.wait > 0) { g.wait -= dt; continue; }
@@ -138,7 +143,7 @@
       if (k === "o") emoji("🧻", X, Y, T * (.8 + .08 * Math.sin(performance.now() / 180)));
       if (k === "-") { c.fillStyle = "#f3b98a"; c.fillRect(x * T, Y - 2, T, 4); }
     }));
-    const [px, py] = pos(pac), a = Math.atan2(pac.face[1], pac.face[0]);
+    const [px, py] = pos(pac).map((v, i) => v + (pac.slide?.[i] || 0)), a = Math.atan2(pac.face[1], pac.face[0]);
     const m = dead ? 1 - Math.max(0, ready) * .7 : pac.d[0] || pac.d[1] ? .08 + .2 * Math.abs(Math.sin(clock * 13)) : .16;
     c.save(); c.translate((px + .5) * T, (py + .5) * T); c.rotate(a);
     if (Math.abs(a) > 2) c.scale(1, -1);
@@ -168,7 +173,7 @@
   const drag = (e) => {
     if (!from) return;
     const dx = e.clientX - from[0], dy = e.clientY - from[1];
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
     steer(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
     from = [e.clientX, e.clientY];
   };

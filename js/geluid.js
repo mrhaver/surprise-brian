@@ -30,7 +30,7 @@ window.GELUID = (() => {
     lose: (c, o, t) => tune(c, o, t, [494, 440, 392, 311], .17, .35),
     tik: (c, o, t) => tone(c, o, t, .06, [1100], .3, "square"),
     // Poep-Man
-    slok: (c, o, t) => tone(c, o, t, .08, (wak ^= 1) ? [420, 760] : [760, 420], .22),
+    slok: (c, o, t) => tone(c, o, t, .08, (wak ^= 1) ? [420, 760] : [760, 420], .32),
     rol: (c, o, t) => tune(c, o, t, [523, 659, 880, 1175], .06),
     veeg: (c, o, t) => { noise(c, o, t, .22, 2600, .5); tone(c, o, t + .05, .2, [500, 1400], .28); },
     prot: (c, o, t) => { for (let i = 0; i < 7; i++) tone(c, o, t + i * .065, .075, [150 - i * 8, 105 - i * 6], .4, "sawtooth"); noise(c, o, t, .45, 500, .4); },
