@@ -52,8 +52,8 @@ window.MUZIEK = (() => {
     [94, 118.33, 3.57, 0.22, "ja, van die luierlucht, echt heus!"],
     [96, 122.1, 3.15, 0.36, "Dit is de luierblues,"],
     [98, 125.45, 2.96, 0.37, "de kerst- en luierblues,"],
-    [99, 128.61, 4.52, -1.649, "het is maar goed dat er een lied bestaat,"],
-    [101, 133.33, 3.49, -1.529, "dat over kerstluiers gaat!"]];
+    [99, 128.61, 4.58, -1.604, "het is maar goed dat er een lied bestaat,"],
+    [101, 133.39, 4.46, -1.549, "dat over kerstluiers gaat!"]];
   const REGELS = {};
   ZANG.forEach(([n, begin, duur, aanloop, tekst], i) => {
     // De tweede helft van een grap (en van de slotzin) komt achter de eerste helft in beeld
@@ -168,7 +168,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=95bb98").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=14447f").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
