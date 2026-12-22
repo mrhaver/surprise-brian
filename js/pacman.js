@@ -22,7 +22,7 @@
   size();
   addEventListener("resize", size);
 
-  const SPEED = 5.6, GSPEED = o.easy ? 3.3 : 4.6, N = o.easy ? 2 : 3, FRIGHT = o.easy ? 9 : 6;
+  const SPEED = 5.6, GSPEED = o.easy ? 2.9 : 3.8, N = o.easy ? 2 : 3, FRIGHT = o.easy ? 11 : 8;
   let left = map.flat().filter((k) => k === "." || k === "o").length;
   let lives = 3, fright = 0, clock = 0, ready = 1.6, dead = false, done = false;
   let pac, ghosts;
@@ -31,7 +31,7 @@
   const mk = (p) => ({ x: p.x, y: p.y, d: [0, 0], p: 0 });
   function reset() {
     pac = { ...mk(HOME), want: [0, 0], face: [1, 0] };
-    ghosts = Array.from({ length: N }, (_, i) => ({ ...mk({ x: PEN.x - 1 + i, y: PEN.y }), i, wait: i * 2.5, scared: false }));
+    ghosts = Array.from({ length: N }, (_, i) => ({ ...mk({ x: PEN.x - 1 + i, y: PEN.y }), i, wait: i * 4, scared: false }));
     fright = 0;
   }
   reset();
@@ -65,7 +65,7 @@
     const fwd = opt.filter((d) => d[0] !== -g.d[0] || d[1] !== -g.d[1]);
     if (fwd.length) opt = fwd;
     // Afwisselend jagen en even naar een hoek afdwalen.
-    const roam = clock % 20 < 5;
+    const roam = clock % 20 < 8;
     let t = [pac.x, pac.y];
     if (g.i === 1) t = [pac.x + pac.face[0] * 3, pac.y + pac.face[1] * 3];
     if (roam) t = [[1, 1], [13, 1], [1, 15]][g.i];
