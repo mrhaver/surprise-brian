@@ -70,30 +70,32 @@
     e.preventDefault();
     if (done) return;
     hammer(e);
-    if (!b.kind) return;
+    if (!b.kind) { o.sfx("zwiep"); return; }
     const k = b.kind;
     hide(b, k === "baby" ? "auw" : "hit");
     navigator.vibrate?.(k === "baby" ? [60, 50, 120] : 35);
     if (k === "baby") {
       b.pop.innerHTML = "😭"; o.sfx("auw");
       lose(b, "AUW!", { icoon: "😭", tekst: "De baby heeft pijn. Niet zo hard meppen, papa!" });
-    } else { smash(b); o.sfx("hit"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
+    } else { smash(b); o.sfx("mep"); say(b, ["BAM!", "KRAK!", "SPLET!"][Math.floor(Math.random() * 3)]); }
   }));
 
   function step(dt) {
     if (done) return;
+    const sec = Math.ceil(time);
     time -= dt;
+    if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
     if (time <= 0) { done = true; time = 0; beds.forEach((b) => b.kind && hide(b)); banner("OOGST!<small>Je sla is gered</small>", 2500); o.win(); return; }
     const f = 1 - time / TIME; // 0 aan het begin, 1 aan het eind
     for (const b of beds) {
       if (b.rest > 0) b.rest -= dt;
       if (b.kind && (b.t -= dt) <= 0) {
         const k = b.kind; hide(b);
-        if (k === "pest") { o.sfx("bad"); lose(b, "HAP!", { icoon: "🐌", tekst: "De slakken hebben alles op." }); if (done) return; }
+        if (k === "pest") { o.sfx("hap"); lose(b, "HAP!", { icoon: "🐌", tekst: "De slakken hebben alles op." }); if (done) return; }
       }
     }
     if ((next -= dt) <= 0) {
-      next = (o.easy ? 1.05 : .85) - f * (o.easy ? .3 : .42);
+      next = (o.easy ? 1.05 : .93) - f * (o.easy ? .3 : .43);
       const open = beds.filter((b) => !b.kind && b.rest <= 0);
       if (!open.length) return;
       const b = open[Math.floor(Math.random() * open.length)];
@@ -101,8 +103,9 @@
       const [img, colors] = PESTS[Math.floor(Math.random() * 3)];
       b.colors = colors;
       b.pop.innerHTML = b.kind === "baby" ? "👶" : img;
-      b.t = (o.easy ? 2.1 : 1.55) - f * (o.easy ? .5 : .65);
+      b.t = (o.easy ? 2.1 : 1.7) - f * (o.easy ? .5 : .68);
       b.el.classList.add("up");
+      o.sfx("piep");
     }
   }
   banner("Red je sla!<small>Nog 45 seconden tot de oogst</small>", 1900);

@@ -26,7 +26,9 @@
     flash = Math.max(0, flash - dt);
     pops = pops.filter((p) => (p.t -= dt) > 0);
     if (done) return;
+    const sec = Math.ceil(time);
     time -= dt;
+    if (sec <= 6 && Math.ceil(time) < sec && time > 0) o.sfx("tik");
     if (time <= 0) { time = 0; done = true; o.lose(); return; }
     const f = 1 - time / 50;
     if (keys) pan.to += keys * 420 * dt;
@@ -46,12 +48,12 @@
       i.y += i.v * dt; i.r += i.w * dt;
       if (!done && was < y && i.y >= y && Math.abs(i.x - pan.x) < PAN / 2 + 6) {
         if (i.bad) {
-          lives--; flash = .35; o.sfx("bad"); pops.push({ x: i.x, y, t: .7, s: "Bah!" });
+          lives--; flash = .35; o.sfx("bah"); pops.push({ x: i.x, y, t: .7, s: "Bah!" });
           if (!lives) { done = true; o.lose(); }
         } else {
           const useful = need[i.s] > 0;
           if (useful) need[i.s]--;
-          o.sfx("good"); pops.push({ x: i.x, y, t: .7, s: useful ? "Plons!" : "Genoeg!" });
+          o.sfx("plons"); pops.push({ x: i.x, y, t: .7, s: useful ? "Plons!" : "Genoeg!" });
           if (Object.values(need).every((n) => !n)) { done = true; o.win(); }
         }
         return false;

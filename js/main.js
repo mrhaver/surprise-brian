@@ -23,26 +23,28 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Geluid
-  let ac;
-  const TONES = { eat: [[620, .04]], hit: [[190, .05], [75, .11]], auw: [[760, .13], [560, .15], [420, .22]], good: [[520, .07], [780, .09]], bad: [[200, .12], [130, .18]],
-    win: [[523, .11], [659, .11], [784, .11], [1047, .28]], lose: [[392, .16], [330, .16], [262, .32]] };
-  function sfx(name) {
-    if (S.mute) return;
+  let ac, out;
+  function wake() {
     try {
-      ac ||= new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === "suspended") ac.resume();
-      let t = ac.currentTime;
-      for (const [f, d] of TONES[name]) {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); t += d;
+      if (!ac) {
+        // Op iPhone ook geluid als de stilteknop aan staat; uitzetten kan met de knop rechtsboven.
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        out = ac.createDynamicsCompressor();
+        out.connect(ac.destination);
       }
+      if (ac.state !== "running") ac.resume();
     } catch {}
+  }
+  // Browsers geven geluid pas vrij na een echte tik of toets.
+  for (const e of ["pointerup", "touchend", "click", "keydown"]) addEventListener(e, wake, { capture: true, passive: true });
+  function sfx(name) {
+    if (S.mute || !ac || ac.state !== "running") return;
+    try { GELUID[name](ac, out, ac.currentTime + .005); } catch {}
   }
   const mute = document.getElementById("mute");
   const showMute = () => { mute.textContent = S.mute ? "🔇" : "🔊"; mute.setAttribute("aria-label", S.mute ? "Geluid aan" : "Geluid uit"); };
-  mute.onclick = () => { S.mute = !S.mute; save(); showMute(); };
+  mute.onclick = () => { S.mute = !S.mute; save(); showMute(); sfx("klik"); };
   showMute();
 
   // Schermen
@@ -66,7 +68,7 @@
       <p>Handen af van die cadeautjes. Win eerst drie spellen, dan mag je uitpakken.</p>
       <button class="btn">Begin</button></section>`);
     bottle($("section"), 0);
-    $(".btn").onclick = () => { sfx("good"); map(); };
+    $(".btn").onclick = () => { sfx("klik"); map(); };
   }
 
   function map() {
@@ -130,6 +132,7 @@
         }
       }, g.id === "moestuin" ? 1500 : 900);
     };
+    sfx("start");
     running = window.current = window.SPELLEN[g.id]($(".stage"), {
       easy, sfx, win: () => end(true), lose: (reden) => end(false, reden),
       hud: (a, b) => { if (l.textContent !== a) l.textContent = a; if (r.textContent !== b) r.textContent = b; },

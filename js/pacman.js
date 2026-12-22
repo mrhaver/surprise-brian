@@ -51,7 +51,7 @@
     const k = cell(e.x, e.y);
     if (k === "." || k === "o") {
       map[e.y][e.x] = " "; left--;
-      if (k === "o") { fright = FRIGHT; ghosts.forEach((g) => (g.scared = true)); o.sfx("good"); } else o.sfx("eat");
+      if (k === "o") { fright = FRIGHT; ghosts.forEach((g) => (g.scared = true)); o.sfx("rol"); } else o.sfx("slok");
       if (!left) { done = true; o.win(); }
     }
     if ((e.want[0] || e.want[1]) && free(e.x + e.want[0], e.y + e.want[1])) e.d = e.want;
@@ -97,9 +97,9 @@
       move(g, GSPEED * (g.scared ? .55 : 1) * dt, ghostChoose);
       const [a, b] = pos(g), [x, y] = pos(pac);
       if (!done && Math.hypot(a - x, b - y) < .62) {
-        if (g.scared) { Object.assign(g, mk(PEN), { scared: false, wait: 3 }); o.sfx("good"); }
+        if (g.scared) { Object.assign(g, mk(PEN), { scared: false, wait: 3 }); o.sfx("veeg"); }
         else {
-          lives--; o.sfx("bad");
+          lives--; o.sfx("prot");
           if (!lives) { done = true; o.lose(); } else { dead = true; ready = 1; }
           break;
         }
