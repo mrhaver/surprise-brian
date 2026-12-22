@@ -49,7 +49,7 @@
     moestuin: [6.96, 7.17, "Ho ho ho! Goed gedaan! De sla is gered, het kerstdiner kan beginnen!"],
     keuken: [14.33, 7.65, "Ho ho ho! Goed gedaan, chef! Dat ruikt heerlijk. Schep voor mij ook maar een bordje op!"],
     slot: [22.18, 6.94, "Ho ho ho! Vrolijk kerstfeest, papa Brian! Nu mag je de cadeautjes uitpakken!"],
-    poep: [29.32, 6.58, "Ho ho, oh nee! Een volle luier! En ik heb net een schone broek aan."],
+    poep: [29.32, 6.58, "Ho ho, oh nee! Een volle luier! En ik heb een schone broek aan."],
     slakken: [36.1, 7.26, "Ho ho, helaas! De slakken hebben je sla op. Zelfs mijn rendieren eten netter."],
     baby: [43.56, 7.31, "Ho ho ho, stop! Dat was de baby! Nu sta jij op mijn stoute lijstje."],
     jp: [51.07, 8.58, "Ho ho ho, stop! Dat is geen mol, dat is J.P.! Jij krijgt dit jaar een zak aardappels."],
