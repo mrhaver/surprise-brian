@@ -7,3 +7,5 @@ Drie mini-games, dan de cadeaus. Het gedicht staat op papier; de QR-code op de f
 - Voortgang wordt per telefoon onthouden (localStorage)
 
 Online zetten: Settings → Pages → Deploy from a branch → `main` / root.
+
+Site: https://mrhaver.github.io/surprise-brian/
