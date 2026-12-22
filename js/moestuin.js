@@ -13,7 +13,7 @@
   const TIME = 45, BABY = o.easy ? .15 : .28;
   stage.innerHTML = `<div class="goal"><b></b><div class="track"><i></i></div></div><div class="beds">${`<div class="bed"><div class="pop"></div><div class="say"></div><div class="crop">🥬</div></div>`.repeat(12)}</div>`;
   const beds = [...stage.querySelectorAll(".bed")].map((el) => ({ el, pop: el.querySelector(".pop"), say: el.querySelector(".say"), kind: null, t: 0, rest: 0 }));
-  let time = TIME, veg = o.easy ? 9 : 6, next = 1.9, done = false;
+  let time = TIME, veg = o.easy ? 9 : 4, next = 1.9, done = false;
 
   // De overgebleven kroppen staan zichtbaar tussen de molshopen.
   const crops = [...stage.querySelectorAll(".crop")].map((el, i) => [el, (i * 5) % 12]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
