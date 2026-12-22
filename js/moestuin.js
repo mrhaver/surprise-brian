@@ -9,6 +9,7 @@
     <path d="M14 21Q14 12 23 12H30V58H23Q14 58 14 49ZM88 12H95Q104 12 104 21V49Q104 58 95 58H88Z" fill="#c2452d"/></svg>`;
   // Plaatje en de kleuren van de brokstukken
   const PESTS = [["🐌", ["#a5673f", "#7b4526", "#e8c79a"]], ["🐛", ["#8bc34a", "#5d9732", "#d4ec8e"]], [MOL, ["#5b4a48", "#7d6866", "#f08fa0"]]];
+  const KIND = `<span class="kind">👶<svg viewBox="-24 -32 58 40"><path d="M-17 0Q-10 -27 8 -28Q24 -27 26 -10Q17 -17 13 -13L17 0Z" fill="#d3202f"/><rect x="-21" y="-5" width="42" height="10" rx="5" fill="#fff"/><circle cx="26" cy="-8" r="6" fill="#fff"/></svg></span>`;
   const FOTO = `<img src="img/niet-meppen.webp" alt="" draggable="false">`;
   const RUSTIG = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const TIME = 45, BABY = mix(.32, .15);
@@ -115,7 +116,7 @@
       b.kind = Math.random() >= BABY ? "pest" : Math.random() < .5 ? "baby" : "foto";
       const [img, colors] = PESTS[Math.floor(Math.random() * 3)];
       b.colors = colors;
-      b.pop.innerHTML = b.kind === "baby" ? "👶" : b.kind === "foto" ? FOTO : img;
+      b.pop.innerHTML = b.kind === "baby" ? KIND : b.kind === "foto" ? FOTO : img;
       b.el.classList.toggle("is-foto", b.kind === "foto");
       b.t = mix(1.17, 2.1) - f * mix(.55, .5);
       b.el.classList.add("up");

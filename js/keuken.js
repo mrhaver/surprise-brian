@@ -17,7 +17,7 @@
   size();
   addEventListener("resize", size);
 
-  const TIME = Math.round(mix(40, 60)), TOP = 58, BABY_Y = TOP + 24;
+  const TIME = Math.round(mix(40, 60)), TOP = 58, BABY_Y = TOP + 36;
   let time = TIME, lives = Math.round(mix(3, 6)), next = 1.2, done = false, flash = 0, keys = 0;
   let items = [], pops = [];
   const pan = { x: W / 2, to: W / 2, w: PAN };
@@ -134,9 +134,10 @@
     c.fillStyle = "#8a5a2b"; c.fillRect(0, H - 24, W, 24);
     // De baby op de plank
     c.fillStyle = "#b98150"; c.fillRect(0, BABY_Y + 20, W, 8);
+    KERST.lampjes(c, BABY_Y + 34, W, 14);
     const windup = baby.sleep <= 0 && baby.throwIn < .4;
     c.save(); c.translate(baby.x, BABY_Y - (windup ? 5 : 0)); if (windup) c.rotate(Math.sin(performance.now() / 25) * .22);
-    emoji(baby.sleep > 0 ? "😴" : "👶", 0, 0, 42); c.restore();
+    emoji(baby.sleep > 0 ? "😴" : "👶", 0, 0, 42); KERST.muts(c, 0, -15, 32); c.restore();
     if (baby.sleep > 0) { c.fillStyle = "#1c6f8c"; c.fillRect(baby.x - 20, BABY_Y + 30, 40 * baby.sleep / 6, 5); }
     for (const i of items) {
       c.save(); c.translate(i.x, i.y); c.rotate(Math.sin(i.r) * .5);

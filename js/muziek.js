@@ -32,18 +32,19 @@ window.MUZIEK = (() => {
     [8, 10].forEach((m) => (REGELS[c * 16 + m] = { stem: ZANG[16], tekst: ZANG[16][3] }));
     REGELS[c * 16 + 12] = { stem: ZANG[17], tekst: ZANG[16][3] + " " + ZANG[17][3] };
   }
-  REGELS[64] = { tekst: "(mondharmonicasolo)" };
+  REGELS[64] = { tekst: "(jingelbelletjes-solo)" };
   // Mondharmonica: [tel, noot, lengte in tellen]
   const ANTWOORD = [
     [[0, 71, a], [a, 74, z], [1, 76, 1], [2, 74, a], [2 + a, 71, z], [3, 69, .9]],
     [[0, 76, 1], [1, 79, a], [1 + a, 76, z], [2, 74, a], [2 + a, 76, z], [3, 71, .9]],
     [[0, 64, a], [a, 67, z], [1, 69, a], [1 + a, 70, z], [2, 71, 1.8]],
     [[a, 79, z], [1, 76, a], [1 + a, 74, z], [2, 71, a], [2 + a, 69, z], [3, 67, .9]]];
+  // Solo: Jingle Bells (James Pierpont, 1857, rechtenvrij) als shuffle
+  const SOLO_AKKOORD = [E, E, E, E, A, E, B, B];
   const SOLO = [
-    [[0, 76, 1.6], [1 + a, 79, z], [2, 76, a], [2 + a, 74, z], [3, 71, 1]], [[0, 74, a], [a, 71, z], [1, 69, a], [1 + a, 67, z], [2, 64, 1.8]],
-    [[0, 71, a], [a, 74, z], [1, 71, a], [1 + a, 74, z], [2, 76, 1.8]], [[0, 79, a], [a, 76, z], [1, 74, a], [1 + a, 71, z], [2, 74, 1.8]],
-    [[0, 83, 1.6], [1 + a, 81, z], [2, 79, 1], [3, 76, 1]], [[0, 81, a], [a, 79, z], [1, 76, 1], [2, 74, a], [2 + a, 71, z], [3, 69, 1]],
-    [[0, 71, a], [a, 69, z], [1, 67, a], [1 + a, 69, z], [2, 64, 1.9]], [[0, 71, a], [a, 74, z], [1, 71, 1]]];
+    [[0, 68, 1], [1, 68, 1], [2, 68, 1.7]], [[0, 68, 1], [1, 68, 1], [2, 68, 1.7]], [[0, 68, 1], [1, 71, 1], [2, 64, 1 + a], [3 + a, 66, z]], [[0, 68, 3]],
+    [[0, 69, 1], [1, 69, 1], [2, 69, 1 + a], [3 + a, 69, z]], [[0, 69, 1], [1, 68, 1], [2, 68, 1], [3, 68, a], [3 + a, 68, z]],
+    [[0, 68, 1], [1, 66, 1], [2, 66, 1], [3, 68, 1]], [[0, 66, 1.8], [2, 71, 1]]];
 
   function make(c, out, stem) {
     const bus = c.createGain(); bus.connect(out);
@@ -63,6 +64,9 @@ window.MUZIEK = (() => {
     const hat = (t, v) => hit(t, .05, v, "highpass", 7000);
     const bass = (t, m, d) => osc("sawtooth", hz(m), t, d).connect(filt("lowpass", 750, 1)).connect(env(t, d, .42)).connect(bus);
     const guitar = (t, notes, d, v) => { const f = filt("lowpass", 1900, 1.2), g = env(t, d, v, .005); f.connect(g).connect(bus); notes.forEach((m) => { osc("sawtooth", hz(m) * 1.002, t, d).connect(f); osc("square", hz(m), t, d).connect(f); }); };
+    // Sleebellen en klokjes
+    const slee = (t, v) => { hit(t, .11, v, "bandpass", 5200); hit(t + .025, .09, v * .7, "highpass", 8000); osc("sine", 4186, t, .1).connect(env(t, .1, v * .12, .002)).connect(bus); };
+    const klok = (t, m, d, v = .2) => { const f = hz(m); [[1, 1], [2.76, .35], [5.4, .12]].forEach(([x, y]) => osc("sine", f * x, t, d).connect(env(t, d, v * y, .003)).connect(bus)); };
     function harp(t, m, d) {
       const g = c.createGain(), f = filt("bandpass", 1500, .8), f0 = hz(m);
       g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.34, t + .035); g.gain.setValueAtTime(.34, t + d * .75); g.gain.linearRampToValueAtTime(.0001, t + d);
@@ -87,20 +91,22 @@ window.MUZIEK = (() => {
       if (!solo && k < 8 && k % 2 === 0) {
         // Stop-time: één klap op de eerste tel, alleen de hihat tikt door onder de tekst
         klap(T(0), E);
-        for (let i = 1; i < 4; i++) hat(T(i), .13);
+        for (let i = 1; i < 4; i++) slee(T(i), .2);
       } else {
-        const stop = !solo && k < 8, r = solo ? REFREIN[k] : stop ? E : REFREIN[k - 8], eind = stop ? 3 : 4;
+        const stop = !solo && k < 8, r = solo ? SOLO_AKKOORD[k] : stop ? E : REFREIN[k - 8], eind = stop ? 3 : 4;
         [0, 4, 7, 9].slice(0, eind).forEach((s, i) => bass(T(i), r + s, BEAT * .85));
         for (let i = 0; i < eind; i++) {
           const top = r + 12 + (i % 2 ? 9 : 7);
           guitar(T(i), [r + 12, top], BEAT * .5, .085); guitar(T(i + a), [r + 12, top], BEAT * .26, .06);
-          hat(T(i), .16); hat(T(i + a), .1);
+          slee(T(i), .26); hat(T(i + a), .12); slee(T(i + a), .1);
           i % 2 ? snare(T(i)) : kick(T(i));
         }
         // Twee klappen als opmaat naar de volgende stop
         if (stop || k === 15 || (solo && k === 7)) { klap(T(3), stop ? E : B, .8); klap(T(3 + a), stop ? E : B, .8); }
         const lick = solo ? SOLO[k] : stop ? ANTWOORD[(vers + (k >> 1)) % 4] : k === 9 || k === 11 || k === 13 ? ANTWOORD[(vers + k) % 4] : null;
-        lick?.forEach(([b, m, d]) => harp(T(b), m, d * BEAT * .96));
+        lick?.forEach(([b, m, d]) => { harp(T(b), m, d * BEAT * .96); if (solo) klok(T(b), m + 12, .9, .16); });
+        // Klokjes door het refrein
+        if (!stop && !solo) [0, 7, 12, 16].forEach((x, i) => klok(T(i), r + 36 + x, .8, .07));
       }
       // Geluidjes na de grappen
       if (!solo && k === 7) (vers % 2 ? G.miauw : G.auw)(c, zacht(.4), T(0));

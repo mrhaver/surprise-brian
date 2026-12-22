@@ -68,7 +68,7 @@
   function show(html) {
     running?.stop(); running = null; speelt = null;
     gast?.stop(); gast = null; SAMEN.host.spel(null);
-    menu = false; queueMicrotask(music); // start en map zetten menu weer aan
+    menu = false; KERST.toon(!!html && !html.includes('class="game"')); queueMicrotask(music); // start en map zetten menu weer aan
     app.innerHTML = html;
     scrollTo(0, 0);
     return (sel) => app.querySelector(sel);
@@ -83,7 +83,7 @@
 
   function start() {
     const $ = show(`<section class="screen center"><h1>Hoi Brian!</h1>
-      <p>Handen af van die cadeautjes. Win eerst drie spellen, dan mag je uitpakken.</p>
+      <p>Handen af van die cadeautjes onder de boom. Win eerst drie spellen, dan mag je uitpakken.</p>
       <button class="btn">Ik ben Brian, begin!</button><button class="btn alt" id="mee">👥 Meedoen met code</button></section>`);
     menu = true;
     bottle($("section"), 0);
@@ -95,6 +95,7 @@
   function meedoen() {
     show("");
     S.gast ||= {};
+    KERST.toon(true);
     gast = SAMEN.gast(app, { sfx, terug: S.won ? map : start, bewaard: S.gast, bewaar: save });
   }
 
@@ -231,7 +232,7 @@
     bottle($("section"), 1);
     $("h1").textContent = window.SLOT.titel;
     $("p").textContent = window.SLOT.tekst;
-    const em = ["🍺", "🍼", "🥕", "🎁", "🍅", "👶"];
+    const em = ["🎄", "🍼", "🎁", "🍺", "⭐", "👶", "🎅", "❄️"];
     $(".confetti").innerHTML = Array.from({ length: 26 }, (_, k) =>
       `<i style="left:${Math.random() * 96}%;animation-duration:${4 + Math.random() * 4}s;animation-delay:${-Math.random() * 8}s">${em[k % em.length]}</i>`).join("");
     $(".btn").onclick = map;

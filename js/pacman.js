@@ -169,6 +169,7 @@
     c.fillStyle = "#f2a51f"; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, T * .46, m * Math.PI, (2 - m) * Math.PI); c.fill();
     if (!dead) { c.fillStyle = "#2b2117"; c.beginPath(); c.arc(T * .05, -T * .24, T * .07, 0, 7); c.fill(); }
     c.restore();
+    if (!dead) KERST.muts(c, (px + .5) * T, (py + .5) * T - T * .4, T * .62);
     for (const g of ghosts) {
       const [x, y] = pos(g), X = (x + .5) * T, Y = (y + .5) * T;
       if (g.scared) {
@@ -177,9 +178,10 @@
       }
       if (g.naam && g.over < 2 && Math.floor(g.over * 6) % 2) continue;
       emoji("💩", X, Y, T * .92);
+      if (!g.scared) KERST.muts(c, X, Y - T * .36, T * .5);
       if (g.naam) {
         c.font = `${Math.max(12, T * .55)}px Lilita, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 4; c.strokeStyle = "#0b2822"; c.fillStyle = "#f2a51f";
-        const nx = Math.max(T * 1.6, Math.min((W - 1.6) * T, X)), ny = Math.max(T * .4, Y - T * .8);
+        const nx = Math.max(T * 1.6, Math.min((W - 1.6) * T, X)), ny = Math.max(T * .4, Y - T * 1.05);
         c.strokeText(g.naam, nx, ny); c.fillText(g.naam, nx, ny);
       }
     }
