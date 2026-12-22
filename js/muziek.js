@@ -47,7 +47,7 @@ window.MUZIEK = (() => {
     [74, 77.04, 2.929, 0.277, "de kerst- en luierblues,"],
     [76, 80.169, 2.88, 0.287, "hé, er zit poep op mijn kerstblouse!"],
     [88, 61.384, 1.987, 0.2, "Bibi, was jij dat?"],
-    [90, 63.571, 2.893, 0.3, "Of komt het uit iemand anders z'n gat?"],
+    [90, 63.571, 2.893, 0.3, "Of kwam het uit iemand anders' gat?"],
     [92, 66.664, 3.74, 0.105, "Rudolf heeft een rode neus,"],
     [94, 70.604, 3.054, 0.09, "ja, van die luierlucht, echt heus!"],
     [96, 73.858, 2.982, 0.277, "Dit is de luierblues,"],
