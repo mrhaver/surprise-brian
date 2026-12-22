@@ -23,48 +23,64 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   // Geluid
-  let ac, out, menu = false; // menu: hoort er nu muziek te klinken?
+  let ac, out, hoofd, menu = false; // menu: hoort er nu muziek te klinken?
+  let stuk = false, aanVoorTik = false;
+  const klinkt = () => ac?.state === "running";
   function music() {
-    if (menu && !S.mute && ac?.state === "running") MUZIEK.start(ac, out, toon);
-    else if (!menu || S.mute) MUZIEK.stop();
+    if (menu && klinkt()) MUZIEK.start(ac, out, toon); else MUZIEK.stop();
+    showMute(); toon();
   }
   // De meelopende liedtekst staat onderin elk scherm waar muziek klinkt
   let regel = "";
   function toon(tekst) {
-    regel = "♪ " + tekst;
+    if (tekst) regel = "♪ " + tekst;
     const el = app.querySelector(".lied");
-    if (el) el.textContent = regel;
+    if (el) el.textContent = S.mute ? "" : !klinkt() ? "🎵 Tik op het scherm voor muziek" : MUZIEK.speelt ? regel : "";
   }
   function liedAan() {
     menu = true;
     if (!app.querySelector(".lied")) app.insertAdjacentHTML("beforeend", `<p class="lied" aria-live="off"></p>`);
-    if (MUZIEK.speelt) app.querySelector(".lied").textContent = regel;
+    toon();
     queueMicrotask(music);
   }
   function wake() {
     try {
+      if (stuk) { MUZIEK.stop(); ac.onstatechange = null; ac.close().catch(() => {}); ac = null; stuk = false; }
       if (!ac) {
         // Op iPhone ook geluid als de stilteknop aan staat; uitzetten kan met de knop rechtsboven.
         if (navigator.audioSession) navigator.audioSession.type = "playback";
         ac = new (window.AudioContext || window.webkitAudioContext)();
-        out = ac.createDynamicsCompressor();
-        out.connect(ac.destination);
+        out = ac.createDynamicsCompressor(); hoofd = ac.createGain(); hoofd.gain.value = S.mute ? 0 : 1;
+        out.connect(hoofd).connect(ac.destination);
         ac.onstatechange = music;
       }
-      if (ac.state !== "running") ac.resume();
+      if (!klinkt()) ac.resume().catch(() => {});
+      // iPhones laten het geluid na een telefoontje of andere app soms hangen: dan bij de volgende tik opnieuw beginnen
+      const c = ac, t = c.currentTime;
+      setTimeout(() => { if (c === ac && !document.hidden) stuk = !klinkt() || c.currentTime === t; }, 900);
     } catch {}
   }
-  // Browsers geven geluid pas vrij na een echte tik of toets.
+  // Browsers geven geluid pas vrij na een echte tik of toets. Onthoud wat er vóór die tik te horen was.
+  for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => (aanVoorTik = klinkt()), { capture: true, passive: true });
   for (const e of ["pointerup", "touchend", "click", "keydown"]) addEventListener(e, wake, { capture: true, passive: true });
   // Niet doorspelen als de telefoon vergrendeld is of een andere app open staat.
-  document.addEventListener("visibilitychange", () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  document.addEventListener("visibilitychange", () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
+  addEventListener("pageshow", () => { if (ac && !klinkt()) ac.resume().catch(() => {}); });
   function sfx(name) {
-    if (S.mute || !ac || ac.state !== "running") return;
+    if (S.mute || !klinkt()) return;
     try { GELUID[name](ac, out, ac.currentTime + .005); } catch {}
   }
   const mute = document.getElementById("mute");
-  const showMute = () => { mute.textContent = S.mute ? "🔇" : "🔊"; mute.setAttribute("aria-label", S.mute ? "Geluid aan" : "Geluid uit"); };
-  mute.onclick = () => { S.mute = !S.mute; save(); showMute(); music(); sfx("klik"); };
+  function showMute() {
+    const aan = !S.mute && klinkt();
+    mute.textContent = aan ? "🔊" : "🔇"; mute.setAttribute("aria-label", aan ? "Geluid uit" : "Geluid aan");
+  }
+  mute.onclick = () => {
+    // Was er nog niets te horen, dan betekent de tik "aan"; anders wisselt hij.
+    S.mute = !S.mute && aanVoorTik; save();
+    if (hoofd) hoofd.gain.setTargetAtTime(S.mute ? 0 : 1, ac.currentTime, .012);
+    showMute(); toon(); sfx("klik");
+  };
   showMute();
 
   new Image().src = "img/niet-meppen-groot.webp?v=2"; // alvast laden
@@ -102,7 +118,8 @@
     show("");
     S.gast ||= {};
     KERST.toon(true);
-    gast = SAMEN.gast(app, { sfx, terug: S.won ? map : start, bewaard: S.gast, bewaar: save });
+    gast = SAMEN.gast(app, { sfx, terug: S.won ? map : start, bewaard: S.gast, bewaar: save,
+      muziek: (aan) => { if (aan) liedAan(); else { menu = false; music(); } } });
   }
 
   // Brians telefoon: anderen laten meedoen

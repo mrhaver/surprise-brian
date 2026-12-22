@@ -23,6 +23,7 @@ window.SAMEN = (() => {
   function ontvang(c, m) {
     const g = gasten.get(c);
     if (!g || !m || typeof m !== "object") return;
+    if (m.t === "tik") return stuur(c, { t: "tok", a: m.a, b: MUZIEK.nu() }); // klok gelijkzetten voor de muziek
     if (m.t === "hoi" && !g.naam) {
       g.naam = netjes(m.naam) || "Iemand";
       stuur(c, staat()); cb.namen?.(namen(), g.naam);
@@ -81,11 +82,26 @@ window.SAMEN = (() => {
     moestuin: { naam: "Moestuin-meppen", tip: "Kies een molshoop en laat een beest opduiken.", kol: 3, icoon: "🐌", n: 12, help: "🥬 Plant een krop sla" },
     keuken: { naam: "Papa's keuken", tip: "Kies waar je een vieze luier gooit.", kol: 3, icoon: "💩", n: 3, help: "😴 Gooi een speen" },
   };
-  function gast(app, { sfx, terug, bewaard, bewaar }) {
+  function gast(app, { sfx, terug, bewaard, bewaar, muziek }) {
     let p = null, conn = null, nu = null, dicht = false, pogingen = 0;
     const $ = (s) => app.querySelector(s);
     const scherm = (html) => { app.innerHTML = `<section class="screen center gast">${html}</section>`; };
-    const stop = () => { dicht = true; try { conn?.close(); p?.destroy(); } catch {} };
+    const stop = () => { dicht = true; clearInterval(klokTimer); try { conn?.close(); p?.destroy(); } catch {} };
+
+    // Meet het verschil met Brians klok; de snelste van een paar rondjes is het nauwkeurigst.
+    let klokTimer = 0, rondjes = [];
+    function gelijkzetten(c) {
+      clearInterval(klokTimer); rondjes = [];
+      const tik = () => { if (c.open) c.send({ t: "tik", a: performance.now() }); };
+      for (let i = 0; i < 8; i++) setTimeout(tik, i * 120);
+      klokTimer = setInterval(tik, 5000);
+    }
+    function tok(m) {
+      const nu = performance.now(), heen = nu - m.a;
+      if (!(heen >= 0 && heen < 3000) || !Number.isFinite(m.b)) return;
+      rondjes.push([heen, m.b + heen / 2 - Date.now()]); if (rondjes.length > 12) rondjes.shift();
+      if (rondjes.length >= 5) MUZIEK.gelijk(rondjes.reduce((x, y) => (y[0] < x[0] ? y : x))[1]);
+    }
 
     function formulier(fout) {
       stop(); dicht = false; nu = null;
@@ -95,6 +111,7 @@ window.SAMEN = (() => {
         <p class="fout" role="alert"></p><button class="btn">Meedoen</button></form><button class="link" type="button">Terug</button>`);
       $("[name=naam]").value = bewaard.naam || ""; $("[name=code]").value = bewaard.code || "";
       if (fout) $(".fout").textContent = fout;
+      muziek(true);
       $(".link").onclick = () => { stop(); terug(); };
       $("form").onsubmit = (e) => {
         e.preventDefault();
@@ -116,7 +133,7 @@ window.SAMEN = (() => {
         if (dicht || p !== mijn) return;
         conn = p.connect(ID(bewaard.code), { reliable: true });
         const c = conn;
-        c.on("open", () => { clearTimeout(klok); pogingen = 0; c.send({ t: "hoi", naam: bewaard.naam }); wacht(); });
+        c.on("open", () => { clearTimeout(klok); pogingen = 0; c.send({ t: "hoi", naam: bewaard.naam }); wacht(); gelijkzetten(c); });
         c.on("data", (m) => { if (m && typeof m === "object") bericht(m); });
         const weg = () => {
           if (dicht || conn !== c) return;
@@ -131,10 +148,11 @@ window.SAMEN = (() => {
       scherm(`<div class="big">😈</div><h2></h2><p></p><button class="link">Stoppen</button>`);
       $("h2").textContent = titel || "Je doet mee, " + bewaard.naam + "!";
       $("p").textContent = tekst || "Wacht tot Brian een spel start.";
+      muziek(true);
       $(".link").onclick = () => formulier();
     }
     function pad(id) {
-      const d = PADS[id]; nu = id;
+      const d = PADS[id]; nu = id; muziek(false);
       scherm(`<h2>${d.naam}</h2><p class="stand"></p><p>${d.tip}</p>
         <div class="pad" style="--k:${d.kol}">${Array.from({ length: d.n }, (_, i) => `<button data-p="${i}" aria-label="Plek ${i + 1}">${d.icoon}</button>`).join("")}</div>
         <p class="melding" role="status">Pesten maar!</p><button class="btn alt">${d.help}</button><button class="link">Stoppen</button>`);
@@ -151,6 +169,7 @@ window.SAMEN = (() => {
       rust[wat] = setTimeout(() => { if (nu === id) k.forEach((b) => (b.disabled = false)); }, ms);
     }
     function bericht(m) {
+      if (m.t === "tok") return tok(m);
       if (m.t === "staat") {
         if (PADS[m.spel]) { if (nu !== m.spel) pad(m.spel); $(".stand").textContent = String(m.stand || "").slice(0, 60); }
         else if (nu) wacht("Even pauze", "Wacht tot Brian weer een spel start.");

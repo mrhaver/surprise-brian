@@ -2,7 +2,7 @@
 window.MUZIEK = (() => {
   const BEAT = 60 / 92, a = 2 / 3, z = 1 / 3;
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-  // Couplet van 16 maten: acht maten stop-time met twee grappen, dan het refrein. Na vier coupletten een solo; het nummer opent met de eerste helft daarvan.
+  // Couplet van 16 maten: acht maten stop-time met twee grappen, dan het refrein. Na vier coupletten een solo.
   const E = 40, A = 45, B = 47;
   const REFREIN = [A, A, E, E, B, A, E, B];
   const BARS = 4 * 16 + 8;
@@ -95,7 +95,9 @@ window.MUZIEK = (() => {
     const zacht = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(bus); return g; };
     const klap = (t, r, v = 1) => { kick(t); snare(t); bass(t, r, .3); guitar(t, [r + 12, r + 19, r + 22], .28, .13 * v); };
     // Speelt één maat
-    function bar(n, t0) {
+    function bar(n, t0, N = n) {
+      // Toeval dat op elke telefoon hetzelfde uitvalt
+      const lot = (i) => { const x = Math.sin(N * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
       const T = (b) => t0 + b * BEAT, solo = n >= 64, k = n % 16, vers = Math.floor(n / 16);
       if (!solo && k < 8 && k % 2 === 0) {
         // Stop-time: één klap op de eerste tel, alleen de hihat tikt door onder de tekst
@@ -122,50 +124,79 @@ window.MUZIEK = (() => {
       if (n === 35 || n === 66) G.miauw(c, zacht(.5), T(1));
       if (!solo && k === 15) G.prot(c, zacht(.5), T(1));
       // Stiekeme poepjes, steeds op een andere plek
-      if (k !== 15 && Math.random() < .28) G.poepje(c, zacht(.4 + Math.random() * .5), T(Math.floor(Math.random() * 3) + a));
+      if (k !== 15 && lot(1) < .28) G.poepje(c, zacht(.4 + lot(2) * .5), T(Math.floor(lot(3) * 3) + a));
       const v = REGELS[n]?.stem;
-      if (v && stem) {
-        const x = c.createBufferSource(); x.buffer = stem; x.connect(voice);
-        const t = T(0) - v[2]; // de aanloop valt vóór de eerste tel
-        x.start(Math.max(t, c.currentTime), v[0], v[1] + .1);
+      if (v && (stem || geladen)) {
+        const x = c.createBufferSource(); x.buffer = stem || geladen; x.connect(voice);
+        const t = T(0) - v[2], laat = Math.max(0, c.currentTime - t); // de aanloop valt vóór de eerste tel
+        if (laat < v[1]) x.start(t + laat, v[0] + laat, v[1] + .1 - laat);
       }
     }
     return { bus, bar };
   }
 
-  let cur = null, stem = null, laden = null;
+  let cur = null, geladen = null, laden = null, verschil = 0;
   const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=be94e7").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-    .then((b) => c.decodeAudioData(b)).then((b) => (stem = b)).catch(() => {})); // zonder zang speelt de band gewoon door
+    .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
+
+  // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
+  // verschil: hoeveel ms Brians klok voorloopt op deze telefoon (gemeten in samen.js)
+  const MAAT = BEAT * 4;
+  const nu = () => Date.now() + verschil;
+  // Welk moment van de audio komt er nu echt uit de luidspreker?
+  function hoorbaar(c) {
+    const s = c.getOutputTimestamp?.();
+    if (s?.contextTime > 0) {
+      const h = s.contextTime + (performance.now() - s.performanceTime) / 1000;
+      if (h < c.currentTime + .03 && h > c.currentTime - .6) return h;
+    }
+    return c.currentTime - (c.outputLatency || c.baseLatency || 0);
+  }
+  function uit(m, c) {
+    m.bus.gain.cancelScheduledValues(0);
+    m.bus.gain.setTargetAtTime(0, c.currentTime, .05);
+    setTimeout(() => m.bus.disconnect(), c.state === "running" ? 400 : 0);
+  }
   return {
-    make, haal, BEAT, BARS,
+    make, haal, BEAT, BARS, nu,
+    gelijk(ms) { verschil = ms; },
     // toon(tekst) krijgt steeds de regel die nu gezongen wordt
     start(c, out, toon) {
       if (cur) return;
       const me = (cur = { c });
-      Promise.race([haal(c), new Promise((r) => setTimeout(r, 1500))]).then(() => {
-        if (cur !== me) return;
-        const m = (me.m = make(c, out, stem)); m.bus.gain.value = .55;
-        let n = 64, intro = true, t = c.currentTime + .45, straks = [];
-        const plan = () => {
-          if (t < c.currentTime) t = c.currentTime + .1; // na een pauze niet inhalen
-          while (t < c.currentTime + 1.2) {
-            if (REGELS[n] && !(intro && n === 64)) straks.push([t, REGELS[n].tekst]);
-            m.bar(n, t); n = (n + 1) % BARS; if (intro && n === 68) { n = 0; intro = false; } t += BEAT * 4;
-          }
-          while (straks.length && straks[0][0] <= c.currentTime + .05) toon(straks.shift()[1]);
-        };
-        plan();
-        me.id = setInterval(plan, 100);
-      });
+      haal(c);
+      let metingen = [], anker = 0, N = 0, straks = [];
+      const plan = () => {
+        // Klok min audiotijd; de middelste van de laatste metingen vangt haperingen op
+        metingen.push(nu() / 1000 - hoorbaar(c));
+        if (metingen.length > 15) metingen.shift();
+        if (metingen.length < 6) return;
+        const d = [...metingen].sort((x, y) => x - y)[metingen.length >> 1];
+        if (!me.m || Math.abs(d - anker) > .06) { // begin, of de klok is versprongen: opnieuw inhaken
+          if (me.m) uit(me.m, c);
+          me.m = make(c, out, null);
+          me.m.bus.gain.setValueAtTime(0, c.currentTime); me.m.bus.gain.linearRampToValueAtTime(.55, c.currentTime + .15);
+          straks = []; anker = d;
+          N = Math.floor((c.currentTime + d) / MAAT); // halverwege een maat inhaken mag
+          if (N * MAAT - d < .5) N++; // behalve als die maat vóór het begin van de audio ligt
+        }
+        for (let t; (t = N * MAAT - d) < c.currentTime + 1.2; N++) {
+          const n = N % BARS;
+          if (REGELS[n]) straks.push([t, REGELS[n].tekst]);
+          me.m.bar(n, t, N); me.laatste = [N * MAAT, t];
+        }
+        while (straks.length && straks[0][0] <= hoorbaar(c) + .05) toon(straks.shift()[1]);
+      };
+      me.id = setInterval(plan, 50);
     },
     stop() {
       if (!cur) return;
       const { m, c, id } = cur; cur = null;
-      if (!m) return;
       clearInterval(id);
-      m.bus.gain.setTargetAtTime(0, c.currentTime, .08);
-      setTimeout(() => m.bus.disconnect(), 600);
+      if (m) uit(m, c);
     },
     get speelt() { return !!cur; },
+    // Seconde van het lied die nu te horen is (voor de test op gelijklopen)
+    get plek() { return cur?.laatste ? cur.laatste[0] + hoorbaar(cur.c) - cur.laatste[1] : null; },
   };
 })();

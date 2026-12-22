@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--baby);outline-offset:3px}
 .map-r h2{margin-bottom:4px}
 .lied:empty{display:none}
 .lied{position:fixed;z-index:11;left:0;right:0;bottom:0;padding:10px 20px calc(14px + env(safe-area-inset-bottom));background:var(--hop);text-align:center;font:400 1.15rem/1.25 Lilita,sans-serif;color:var(--amber);text-wrap:balance;pointer-events:none}
-.screen.map{padding-bottom:100px}
+.screen:has(~ .lied){padding-bottom:100px}
 .level{display:block;width:100%;text-align:left;background:var(--foam);color:var(--ink);border-radius:12px;padding:12px 14px;line-height:1.25;box-shadow:0 4px 0 #cdbb8d}
 .level b{display:block;font:400 1.2rem/1.15 Lilita,sans-serif}
 .level span{font-size:.92rem}
