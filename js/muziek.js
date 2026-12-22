@@ -9,24 +9,24 @@ window.MUZIEK = (() => {
   // Zang uit geluid/zang.mp3: [begin, duur, aanloop vóór de eerste tel, tekst]
   const ZANG = [
     [0.0, 1.27, 0.144, "Doe maar gewoon,"],
-    [1.42, 2.83, 0.348, "die luier maakt zichzelf niet schoon!"],
-    [4.4, 1.73, 0.144, "Nee, vergeet het maar,"],
-    [6.28, 2.64, 0.208, "slapen was echt zo vorig jaar!"],
-    [9.07, 2.035, 0.208, "Hee, ik zie poep overal,"],
-    [11.255, 1.91, 0.096, "had ik maar een overal!"],
-    [13.315, 2.115, 0.336, "Een pakje onder de boom,"],
-    [15.58, 2.16, 0.363, "het ruikt niet naar slagroom!"],
-    [17.89, 1.86, 0.144, "Wie poepte in mijn sla?"],
-    [19.9, 2.015, 0.298, "De katten kijken me na!"],
-    [22.065, 2.295, 0.128, "Ha, ruik ik stoofpot?"],
-    [24.51, 2.56, 0.128, "Nee, de luier is kapot!"],
-    [27.22, 2.02, 0.192, "Stille nacht, heilige nacht?"],
-    [29.39, 2.61, 0.048, "één scheet en iedereen lacht!"],
-    [32.15, 1.56, 0.048, "Eerst een luiertje,"],
-    [33.86, 1.62, 0.16, "dan pas een biertje!"],
-    [35.63, 3.34, 0.329, "Dit is de luierblues,"],
-    [39.12, 3.42, 0.409, "de kerst- en luierblues,"],
-    [42.69, 3.895, 0.265, "er zit poep op mijn kerstbloes!"]];
+    [1.47, 2.83, 0.348, "die luier maakt zichzelf niet schoon!"],
+    [4.5, 1.73, 0.144, "Nee, vergeet het maar,"],
+    [6.43, 2.64, 0.208, "slapen was echt zo vorig jaar!"],
+    [9.27, 2.035, 0.208, "Hee, ik zie poep overal,"],
+    [11.505, 1.91, 0.096, "had ik maar een overal!"],
+    [13.615, 2.115, 0.336, "Een pakje onder de boom,"],
+    [15.93, 2.16, 0.363, "het ruikt niet naar slagroom!"],
+    [18.29, 1.86, 0.144, "Wie poepte in mijn sla?"],
+    [20.35, 2.015, 0.298, "De katten kijken me na!"],
+    [22.565, 2.295, 0.128, "Ha, ruik ik stoofpot?"],
+    [25.06, 2.56, 0.128, "Nee, de luier is kapot!"],
+    [27.82, 2.02, 0.192, "Stille nacht, heilige nacht?"],
+    [30.04, 2.61, 0.048, "één scheet en iedereen lacht!"],
+    [32.85, 1.56, 0.048, "Eerst een luiertje,"],
+    [34.61, 1.62, 0.16, "dan pas een biertje!"],
+    [36.43, 2.632, 0.277, "Dit is de luierblues,"],
+    [39.262, 2.579, 0.277, "de kerst- en luierblues,"],
+    [42.041, 2.53, 0.287, "er zit poep op mijn kerstbloes!"]];
   const REGELS = {};
   for (let c = 0; c < 4; c++) {
     [0, 2, 4, 6].forEach((m, i) => (REGELS[c * 16 + m] = { stem: ZANG[c * 4 + i], tekst: i % 2 ? ZANG[c * 4 + i - 1][3] + " " + ZANG[c * 4 + i][3] : ZANG[c * 4 + i][3] }));
@@ -136,7 +136,7 @@ window.MUZIEK = (() => {
   }
 
   let cur = null, geladen = null, laden = null, verschil = 0;
-  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=be94e7").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+  const haal = (c) => (laden ||= fetch("geluid/zang.mp3?v=1f3ced").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => c.decodeAudioData(b)).then((b) => (geladen = b)).catch(() => { laden = null; })); // zonder zang speelt de band gewoon door
 
   // Het lied loopt op de klok, niet vanaf het moment van aanzetten: zo zingen alle telefoons tegelijk.
